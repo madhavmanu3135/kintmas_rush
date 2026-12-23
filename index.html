@@ -1,0 +1,2074 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Knitmas Rush — North Pole Sweater Loom</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#101a30;--snow:#f6f0e4;--cran:#b4303a;--pine:#1f5c43;--gold:#e8b04b;--crimson:var(--cran);--cream:var(--snow);--pine-dark:var(--pine);--shadow:0 8px 24px #0006;--r:16px}
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--navy);color:var(--navy);font-family:Nunito,system-ui,sans-serif;font-weight:700}
+button{font:800 14px Nunito,system-ui,sans-serif;cursor:pointer;border:0;border-radius:999px;transition:transform .15s,filter .15s,opacity .2s}
+button:hover{filter:brightness(1.08)}button:active{transform:scale(.96)}button:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}button:disabled{opacity:.45;cursor:default}
+#bgCanvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.app-shell{position:relative;max-width:1280px;margin:auto;padding:16px;min-height:100dvh}
+.fair-isle-bar,#dock,#catPeeker,#catAlertBtn,.clothespin,.screw,.brand-sub,.motif-badge,.color-legend,.progress-wrap,.stat-box:first-child,.tip-banner{display:none!important}
+.topbar,.controls-group,.brand,.level-pills,.mode-pill{display:flex;align-items:center;gap:8px}
+.topbar{justify-content:space-between;color:var(--snow);flex-wrap:wrap}.controls-group{display:contents}.brand{order:-2}.level-pills{order:-1}
+.brand-badge,.modal-title,.order-title{font-family:"Mountains of Christmas",Georgia,serif}.brand-badge{font-size:32px}
+.level-pills{order:0;margin:auto}.lvl-btn{width:32px;height:32px;background:#ffffff1c;color:var(--snow);position:relative}.lvl-btn.active{background:var(--snow);color:var(--navy)}.lvl-btn.done::after{content:"★";position:absolute;top:-6px;right:-2px;color:var(--gold)}
+.icon-btn,.mode-pill button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:40px;height:40px;background:#ffffff1c;color:var(--snow)}
+.mode-pill button.active{background:var(--snow);color:var(--navy)}.icon-btn.muted{opacity:.45;text-decoration:line-through}
+.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.muted .i{background:linear-gradient(45deg,transparent 46%,currentColor 46% 54%,transparent 54%)}
+.stage{display:grid;grid-template-columns:272px 1fr 224px;gap:24px;align-items:center;min-height:calc(100dvh - 88px)}
+.order-card,.elf-panel,.card-modal{background:var(--snow);border-radius:var(--r);box-shadow:var(--shadow);padding:16px}
+.order-card,.elf-panel{display:flex;flex-direction:column;gap:8px;text-align:center}
+.order-num{font-size:14px}.order-title{font-size:24px}#designBox{margin:0;font-size:12px}#targetCanvas{display:block;margin:8px auto 0;border-radius:8px}
+.stat-label{font-size:12px}.stat-value{font-size:24px}.stat-value.urgent{color:var(--cran)}.score-strip{display:flex;justify-content:space-between;font-size:12px}
+.sew-btn,.primary-btn{width:100%;min-height:48px;background:var(--cran);color:#fff;font-size:18px}
+.loom-area{display:flex;flex-direction:column;align-items:center;gap:16px;min-width:0}
+.loom-frame{padding:16px;background:var(--snow);border-radius:var(--r);box-shadow:var(--shadow);position:relative}.loom-frame::after{content:"";position:absolute;inset:6px;border:2px dashed var(--cran);border-radius:12px;pointer-events:none}
+#loomCanvas{display:block;touch-action:none;cursor:crosshair;border-radius:8px}
+#palette{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}#palette button{display:flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 12px;background:var(--snow);color:var(--navy)}#palette button::before{content:"";flex:none;width:16px;height:16px;border-radius:50%;background:var(--yarn)}#palette button[aria-pressed=true]{background:var(--pine);color:#fff;box-shadow:0 0 0 2px var(--snow)}
+#elfSvg{width:144px;height:160px;margin:auto;overflow:visible}.elf-title{font-size:16px}.elf-bubble{font-size:14px}.clothesline-rope{display:flex;justify-content:space-between}.clothesline-label{font-size:12px}.mini-sweater{cursor:pointer;font-size:10px;text-align:center;color:var(--pine)}
+.overlay{position:fixed;inset:0;z-index:30;display:flex;padding:16px;background:#101a30d9;opacity:0;pointer-events:none;visibility:hidden;transition:.25s;overflow:auto}.overlay.visible{opacity:1;pointer-events:auto;visibility:visible}
+.card-modal{margin:auto;width:100%;max-width:440px;text-align:center}.modal-title{font-size:40px;margin:0;color:var(--cran)}.modal-desc{font-size:14px;text-align:left}.modal-badge{font-size:12px;color:var(--pine)}
+#startOverlay svg.pip{width:112px;height:124px}.steps{display:flex;gap:8px;margin:8px 0 16px}.steps div{flex:1;background:#fff;border-radius:var(--r);padding:8px}.steps .i{display:block;margin:auto;color:var(--pine)}
+#startOverlay .mode-pill{justify-content:center;margin-bottom:16px}#startOverlay .mode-pill button{padding:0 16px;background:#1f5c4318;color:var(--navy)}#startOverlay .mode-pill button.active{background:var(--pine);color:#fff}
+details{font-size:13px;margin-top:8px}.quick-levels{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.quick-lvl{background:none;color:var(--pine);padding:8px;text-decoration:underline}
+#winOverlay .card-modal{max-width:640px}#winOverlay .modal-title{font-size:32px}.pair{display:flex;gap:8px}.pair figure{flex:1;margin:0;font-size:12px;min-width:0}.pair canvas{display:block;margin:auto;max-width:100%;max-height:32vh}
+#matchVal{font-size:20px}#wish{margin:0;font-size:13px}.stars-big{font-size:32px;color:#d8ccb4}.stars-big .on{color:var(--gold);display:inline-block;animation:pop .3s}@keyframes pop{from{transform:scale(0)}}
+.breakdown{font-size:13px;margin-bottom:8px}.breakdown-row{display:flex;justify-content:space-between}.breakdown-row.total{border-top:1px solid #0002}
+#winOverlay .icon-btn{background:none;color:var(--pine);height:32px;text-decoration:underline}#winNextBtn{margin-top:4px}
+.confetti{position:fixed;top:-12px;width:8px;height:12px;z-index:40;pointer-events:none;animation:drop 1.8s ease-in forwards}@keyframes drop{to{transform:translateY(105vh) rotate(540deg)}}
+#sleigh{position:fixed;top:12vh;left:0;z-index:99;font-size:40px;white-space:nowrap;visibility:hidden;pointer-events:none}#sleigh.go{visibility:visible;animation:fly 5s linear forwards}@keyframes fly{from{transform:translateX(-100%)}to{transform:translateX(110vw)}}
+@media (max-width:999px) and (pointer:coarse), (max-width:599px){
+.app-shell{padding:8px 8px 72px}.brand-badge{font-size:22px}.level-pills{margin:0;gap:4px}.lvl-btn{width:28px;height:28px}.topbar{justify-content:center}.topbar::after{content:"";order:1;width:100%}.mode-pill,.icon-btn{order:2}.brand{margin-right:auto}.icon-btn span{display:none}
+.stage{display:flex;flex-direction:column;gap:8px;min-height:0;margin-top:8px}.elf-panel,.order-header,.score-strip{display:none}
+.order-card{flex-direction:row;align-items:center;justify-content:center;gap:24px;padding:8px}#designBox{display:flex;flex-direction:column}
+#sewSlot{position:fixed;left:16px;right:16px;bottom:12px;z-index:5}.loom-area{gap:8px}.loom-frame{padding:12px}
+#palette{display:grid;grid-template-columns:repeat(4,1fr);width:100%;max-width:560px}#palette button{font-size:11px;padding:0 4px;gap:4px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#intro{position:fixed;inset:0;z-index:9999;background:#121c33;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:52px 10px max(14px,env(safe-area-inset-bottom));font-family:Georgia,serif;color:var(--cream)}
+#intro .st{position:relative;width:min(96vw,calc(100vh - 190px),640px);aspect-ratio:1;border:8px solid var(--crimson);outline:3px solid var(--gold);border-radius:22px;overflow:hidden}
+#intro .st:after{content:"";position:absolute;inset:5px;border:2px dashed var(--cream);border-radius:12px;pointer-events:none}
+#intro .st>svg{width:100%;height:100%;display:block}
+#intro p{margin:0;min-height:2.8em;text-align:center;font-size:clamp(1rem,2.6vw,1.3rem);max-width:600px}
+#intro button{font:bold 1rem "Trebuchet MS",sans-serif;cursor:pointer;border:2px dashed var(--cream);border-radius:999px;background:var(--crimson);color:var(--cream);padding:11px 22px}
+#intro .skip{position:absolute;top:10px;right:10px;z-index:3;background:var(--pine)}
+#intro .bar{width:min(90vw,600px);height:9px;border-radius:9px;background:repeating-linear-gradient(90deg,var(--cream) 0 6px,var(--gold) 6px 12px);overflow:hidden;position:relative}
+#intro .bar i{position:absolute;inset:0;background:var(--pine-dark);transform-origin:right}
+#intro .tap,#intro .go{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;z-index:2}
+#intro .go{top:84%}
+#intro [hidden]{display:none}
+#intro .blink circle,#intro .blink>ellipse{transform-box:fill-box;transform-origin:center;animation:ib 3.2s infinite}
+@keyframes ib{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+#watchBtn{display:block;margin:10px auto 0}
+@media(prefers-reduced-motion:reduce){#intro .blink circle{animation:none}}
+#intro{padding:0}
+#intro .st{position:absolute;inset:0;width:auto;aspect-ratio:auto;border:0;outline:0;border-radius:0}
+#intro .st:after{inset:8px;z-index:1}
+#intro .st>svg{height:calc(100% - 100px);overflow:visible}
+#intro p:empty{display:none}
+#intro p{position:absolute;bottom:34px;left:12px;right:12px;margin:auto;z-index:2;width:fit-content;max-width:calc(100% - 24px);padding:8px 16px;border-radius:16px;background:rgba(18,28,51,.85);min-height:0;pointer-events:none}
+#intro .bar{position:absolute;bottom:18px;z-index:2}
+#intro .skip{top:18px;right:18px}
+#world{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#world .fl{animation:flame .5s ease-in-out infinite alternate;transform-origin:50% 100%;transform-box:fill-box}#world .tw{animation:tw 1.6s ease-in-out infinite alternate}#world .fall{animation:fall 9s linear infinite}
+@keyframes flame{to{transform:scale(.9,1.14)}}@keyframes tw{to{opacity:.35}}@keyframes fall{from{transform:translateY(-200px)}to{transform:translateY(0)}}
+.loom-frame{background:transparent 0 0/100% 100% no-repeat;box-shadow:none;border-radius:0;filter:drop-shadow(0 8px 16px #0007)}.loom-frame::after{display:none}
+#loomCanvas{outline:3px dashed #9c2a2e;outline-offset:3px}
+@media (max-width:999px) and (pointer:coarse), (max-width:599px){.topbar{background:#2b160a;box-shadow:0 0 0 4px #2b160a;border-radius:12px}}
+@media (min-width:1000px), (min-width:600px) and (pointer:fine){.app-shell{max-width:1400px;padding:24px 32px 32px}.stage{grid-template-columns:272px 1fr 224px;gap:48px;margin-top:24px;min-height:calc(100dvh - 120px)}.loom-area{gap:24px}.order-card{padding:24px 20px;gap:12px}.elf-panel{padding:24px 16px;gap:16px}#palette{gap:12px}}
+.brand-badge{background:#2b160ae6;padding:0 16px;border-radius:999px}.clothesline-rope{gap:4px}.mini-sweater{flex:1;min-width:0;gap:4px}.mini-stars{font-size:8px;letter-spacing:0;white-space:nowrap}
+@media (min-width:1000px), (min-width:600px) and (pointer:fine){html,body{height:100%;min-height:0;overflow:hidden}
+.app-shell{position:absolute;left:50%;top:50%;width:1440px;height:900px;max-width:none;min-height:0;transform:translate(-50%,-50%) scale(var(--k,1))}
+.stage{height:780px;min-height:0;align-content:center}}
+.tch{display:none}
+@media (max-width:999px) and (pointer:coarse), (max-width:599px){
+.kb{display:none}.tch{display:inline}
+html,body{height:100%;min-height:0;overflow:hidden;overscroll-behavior:none}
+*{-webkit-touch-callout:none}
+/* app fills the screen; bottom padding reserves room for Sew */
+.app-shell{position:fixed;inset:0;max-width:none;min-height:0;display:flex;flex-direction:column;touch-action:none;padding:calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(60px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left))}
+/* top bar: title + tools, then mode + levels */
+.topbar{flex:none;flex-wrap:wrap;gap:0 4px}
+.brand-badge{font-size:clamp(17px,5vw,22px);padding:0 6px;white-space:nowrap}
+.topbar::after{order:0}.topbar .icon-btn{order:-1}.topbar .mode-pill{order:1;gap:0;margin-right:auto}.level-pills{order:2;gap:0}
+.icon-btn,.mode-pill button{min-width:44px;height:44px}
+.lvl-btn{width:44px;height:44px}.lvl-btn.done::after{top:-2px;right:2px}
+.stage{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:6px;margin-top:8px;align-items:center}
+.loom-area{display:contents}
+/* info strip: order + score | design | timer */
+.order-card{grid-row:1;justify-self:center;width:100%;max-width:560px;display:grid;grid-template-columns:1fr auto 1fr;grid-template-rows:auto auto;align-content:center;gap:2px 8px;padding:4px 8px}
+.order-header{display:block;grid-area:1/1;align-self:end}.order-title{display:none}.order-num{font-size:13px;white-space:nowrap}
+.score-strip{display:flex;flex-direction:column;grid-area:2/1;align-self:start;font-size:12px}#streakBadge{display:none}
+#designSlot{grid-area:1/2/span 2}#designBox{font-size:11px;line-height:1.2;align-items:center}#targetCanvas{margin:2px auto 0}
+.stat-grid{grid-area:1/3/span 2;align-self:center}
+#sewSlot{left:calc(8px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right));bottom:calc(6px + env(safe-area-inset-bottom))}
+.loom-frame{grid-row:2;justify-self:center}
+#palette{grid-row:3;justify-self:center;gap:6px}#palette button{height:44px;min-width:0;line-height:1.05;padding:0 5px}#palette button::before{width:12px;height:12px}
+/* popups */
+.overlay{padding:calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));overscroll-behavior:contain;touch-action:pan-y}
+.overlay button,.overlay summary{touch-action:manipulation}
+.card-modal{padding:12px}
+#startOverlay .modal-title{font-size:34px}#startOverlay svg.pip{width:80px;height:88px}
+.steps{margin:4px 0 8px}
+#startOverlay .mode-pill button{height:44px}
+.quick-lvl{min-height:44px;min-width:44px}
+details summary{min-height:44px;line-height:44px}
+#winOverlay .icon-btn{min-height:44px;min-width:44px;padding:0 12px}
+#winOverlay .card-modal>div:last-child{position:static;padding:4px 0;gap:8px;align-items:center}
+/* story intro */
+#intro button{min-height:44px}
+#intro .skip{top:calc(18px + env(safe-area-inset-top));right:calc(18px + env(safe-area-inset-right))}
+#intro p{left:calc(12px + env(safe-area-inset-left));right:calc(12px + env(safe-area-inset-right));bottom:calc(34px + env(safe-area-inset-bottom));max-width:calc(100% - 24px - env(safe-area-inset-left) - env(safe-area-inset-right))}
+#intro .bar{bottom:calc(18px + env(safe-area-inset-bottom));max-width:calc(100% - 24px - env(safe-area-inset-left) - env(safe-area-inset-right))}
+/* breathing room: wider margins and gaps, growing with screen height */
+.app-shell{--pad:clamp(10px,1.8vh,16px);--hpad:clamp(8px,2.8vw,16px);padding:calc(var(--pad) + env(safe-area-inset-top)) calc(var(--hpad) + env(safe-area-inset-right)) calc(48px + 2 * var(--pad) + env(safe-area-inset-bottom)) calc(var(--hpad) + env(safe-area-inset-left))}
+.topbar{padding:4px 6px;box-shadow:none;border-radius:20px}
+.stage{gap:var(--pad);margin-top:var(--pad)}
+.order-card{padding:8px 12px}
+#designBox{font-size:0}
+#palette{gap:6px}
+#sewSlot{left:calc(var(--hpad) + env(safe-area-inset-left));right:calc(var(--hpad) + env(safe-area-inset-right));bottom:calc(var(--pad) + env(safe-area-inset-bottom));background:var(--navy);border-radius:999px}
+@media (orientation:portrait) and (max-height:700px){.app-shell{--pad:8px}.order-card{padding:4px 12px}.topbar{padding:4px 6px}}
+@media (orientation:landscape){
+.app-shell{--hpad:clamp(10px,2vw,16px);padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+.topbar{flex-wrap:nowrap;gap:2px;padding:4px 6px}.topbar::after{display:none}
+.brand{order:-2}.brand-badge{font-size:clamp(15px,2.8vw,20px);padding:0 6px}.topbar .mode-pill{order:0;margin:0}.level-pills{order:1;margin-right:auto}.topbar .icon-btn{order:2}
+/* two columns: loom left; design, timer, yarn and Sew right */
+.stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto minmax(58px,1fr);gap:8px clamp(12px,2.4vw,20px);margin-top:8px}
+.loom-frame{grid-area:1/1/span 3}
+.order-card{grid-area:1/2;padding:6px 10px}
+#palette{grid-area:2/2}
+#sewSlot{position:fixed;left:calc(50% + (env(safe-area-inset-left) - env(safe-area-inset-right))/2 + clamp(6px,1.2vw,10px));right:calc(var(--hpad) + env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom))}
+}
+@media (orientation:landscape) and (max-height:500px){
+#startOverlay .card-modal{position:relative;max-width:560px;padding:8px 16px}
+#startOverlay svg.pip{position:absolute;left:14px;top:6px;width:44px;height:49px}
+#startOverlay .modal-badge{margin-bottom:2px}
+#startOverlay .modal-title{font-size:26px;line-height:1.05}
+#startOverlay .steps{margin:10px 0 6px}
+#startOverlay .steps div{padding:4px 8px;font-size:13px}
+#startOverlay .mode-pill{margin-bottom:0}
+#startOverlay .card-modal>div[style*="margin-bottom:14px"]{margin-bottom:4px!important}
+#startOverlay .card-modal>div[style*="margin-bottom:12px"]{margin-bottom:4px!important}
+#watchBtn{margin-top:4px}
+details{margin-top:2px}
+#winOverlay .card-modal{padding:8px 14px}
+#winOverlay .modal-title{font-size:24px;line-height:1.1}
+#winOverlay .pair canvas{max-height:21vh}
+#winOverlay .stars-big{font-size:22px;line-height:1.05}
+#winOverlay .breakdown{font-size:12px;margin-bottom:4px}
+#winOverlay .card-modal>div:last-child{flex-wrap:nowrap!important}#winNextBtn{margin:0;flex:1;min-height:44px}
+}
+}
+</style>
+</head>
+<body>
+
+<canvas id="bgCanvas"></canvas><div id="sleigh" aria-hidden="true">✨✨🛷🎅🦌🦌🦌</div>
+
+<div class="app-shell">
+  <div class="fair-isle-bar"></div>
+
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">Knitmas Rush</div>
+      <span class="brand-sub">North Pole Sweater Loom</span>
+    </div>
+
+    <div class="controls-group">
+      <div class="mode-pill" role="group" aria-label="Game mode">
+        <button id="modeCozyBtn" type="button" aria-label="Cozy mode" title="Cozy mode"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h11v6a4 4 0 01-4 4H9a4 4 0 01-4-4V9M16 11h2a2 2 0 010 5h-2M9 3v3M13 3v3"/></svg></button>
+        <button id="modeRushBtn" type="button" class="active" aria-label="Rush mode" title="Rush mode"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a7 7 0 100 14 7 7 0 000-14M12 10v4l3 2M9 3h6"/></svg></button>
+      </div>
+
+      <div class="level-pills" id="levelPills" aria-label="Order Select"></div>
+
+      <button class="icon-btn hint" id="hintBtn" type="button" title="Show one wrong or missing square (H)" aria-label="Peek"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12M12 9a3 3 0 100 6 3 3 0 000-6"/></svg><span>Peek</span></button>
+      <button class="icon-btn reset" id="resetBtn" type="button" title="Clear current loom (R)" aria-label="Reset"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 108-8H7M10 1L7 4l3 3"/></svg><span>Reset</span></button>
+      <button class="icon-btn" id="muteBtn" type="button" title="Mute / Unmute Sound (M)" aria-label="Sound"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4M17 9q3 3 0 6"/></svg></button>
+    </div>
+  </header>
+
+  <!-- Main 3-Column Stage -->
+  <main class="stage">
+    <!-- LEFT: Order Card -->
+    <section class="order-card" aria-label="Sweater Order Card">
+      <!-- Red Clothespin SVG -->
+      <svg class="clothespin" viewBox="0 0 48 40" fill="none">
+        <rect x="14" y="2" width="8" height="36" rx="4" fill="#c83737" stroke="#6d171d" stroke-width="2"/>
+        <rect x="26" y="2" width="8" height="36" rx="4" fill="#b32c35" stroke="#6d171d" stroke-width="2"/>
+        <circle cx="24" cy="18" r="4.5" fill="#e5c158" stroke="#6e4b10" stroke-width="1.5"/>
+        <rect x="11" y="16" width="26" height="4" rx="2" fill="#f0d57b"/>
+      </svg>
+
+      <div class="order-header">
+        <div class="order-num" id="orderNum">Order #1 of 5</div>
+        <div class="order-title" id="orderTitle">Pine Tree Starter</div>
+        <div class="motif-badge" id="motifBadge">🌲 Cozy Classic</div>
+      </div>
+
+      <div id="designSlot"><figure id="designBox">Customer's Design<canvas id="targetCanvas" aria-label="Customer's design to copy"></canvas></figure></div>
+
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div class="stat-label">Stars Now</div>
+          <div class="stat-value" id="starsVal">☆☆☆</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label" id="timerLabel">Order Timer</div>
+          <div class="stat-value" id="timerVal">1:30</div>
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-head">
+          <span>Design Copied: <span id="coverageVal">0%</span></span><span>Win at 85%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="coverageFill"></div>
+          <div class="progress-gold-mark m85" title="85%"></div><div class="progress-gold-mark m90" title="90%"></div><div class="progress-gold-mark" style="left:95%;right:auto" title="95%"></div>
+        </div>
+      </div>
+
+      <div class="color-legend" id="colorLegend"></div>
+
+      <div id="sewSlot"><button class="sew-btn" id="sewBtn" type="button" disabled>Sew Order!</button></div>
+
+      <div class="score-strip">
+        <span>Score: <strong id="scoreVal">0</strong></span>
+        <span>Best: <strong id="bestVal">0</strong></span>
+        <span id="streakBadge" style="color:var(--pine-dark);">Streak ×0</span>
+      </div>
+    </section>
+
+    <!-- CENTER: Wooden Sweater Loom -->
+    <section class="loom-area">
+      <div id="dock"><div id="dockDesign"></div><div id="dockSide"><div id="dockStatus"></div></div></div>
+      <div class="loom-frame" id="loomFrame">
+        <div class="screw tl"></div>
+        <div class="screw tr"></div>
+        <div class="screw bl"></div>
+        <div class="screw br"></div>
+
+        <!-- Mittens the Cat peeking atop the loom -->
+        <svg class="cat-peeker" id="catPeeker" viewBox="0 0 90 50" fill="none">
+          <path d="M18 46 Q18 16 45 16 Q72 16 72 46 Z" fill="#df823c" stroke="#6b3410" stroke-width="2.5"/>
+          <path d="M22 26 L16 6 L34 18 Z" fill="#df823c" stroke="#6b3410" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M68 26 L74 6 L56 18 Z" fill="#df823c" stroke="#6b3410" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M24 22 L20 12 L30 19 Z" fill="#f7c8bd"/>
+          <path d="M66 22 L70 12 L60 19 Z" fill="#f7c8bd"/>
+          <!-- Cream muzzle & stripes -->
+          <path d="M40 16 L42 25 M45 16 L45 27 M50 16 L48 25" stroke="#a6521b" stroke-width="2.5" stroke-linecap="round"/>
+          <ellipse cx="45" cy="39" rx="13" ry="8" fill="#fdf4e6"/>
+          <path d="M31 32 Q35 35 39 32" stroke="#3c2214" stroke-width="2.3" stroke-linecap="round" fill="none" id="catEyeL"/>
+          <path d="M51 32 Q55 35 59 32" stroke="#3c2214" stroke-width="2.3" stroke-linecap="round" fill="none" id="catEyeR"/>
+          <polygon points="43,36 47,36 45,39" fill="#d9757f"/>
+        </svg>
+
+        <button class="cat-alert-pill" id="catAlertBtn" type="button">🐾 Shoo Mittens! [Space]</button>
+
+        <div class="loom-inner">
+          <canvas id="loomCanvas" width="480" height="480"></canvas>
+        </div>
+      </div>
+
+      <div id="palette" role="group" aria-label="Yarn colors"></div>
+      <div class="tip-banner" id="tipBanner">
+        Pick a color and draw the customer's design.
+      </div>
+    </section>
+
+    <!-- RIGHT: Cheering North Pole Elf & Clothesline -->
+    <aside class="elf-panel" aria-label="Workshop Elf Helper">
+      <div class="elf-title">Workshop Elf • Pip</div>
+
+      <div class="elf-stage">
+        <svg id="elfSvg" viewBox="0 0 180 200" fill="none">
+          <!-- Left & Right Arms (animated on cheer) -->
+          <g id="elfArmL">
+            <path d="M55 112 Q28 118 24 142" stroke="#2f7d4d" stroke-width="18" stroke-linecap="round"/>
+            <circle cx="24" cy="144" r="9" fill="#f7d1b4" stroke="#6b3e24" stroke-width="2"/>
+          </g>
+          <g id="elfArmR">
+            <path d="M125 112 Q152 118 156 142" stroke="#2f7d4d" stroke-width="18" stroke-linecap="round"/>
+            <circle cx="156" cy="144" r="9" fill="#f7d1b4" stroke="#6b3e24" stroke-width="2"/>
+          </g>
+
+          <!-- Legs & curled boots -->
+          <rect x="64" y="160" width="18" height="24" rx="6" fill="#7a4b2a"/>
+          <rect x="98" y="160" width="18" height="24" rx="6" fill="#7a4b2a"/>
+          <path d="M52 184 Q66 176 84 184 L84 190 L52 190 Z" fill="#c83737" stroke="#5b151a" stroke-width="2"/>
+          <path d="M96 184 Q114 176 128 184 L128 190 L96 190 Z" fill="#c83737" stroke="#5b151a" stroke-width="2"/>
+
+          <!-- Live Sweater Body (illuminates as yarn colors are linked!) -->
+          <path d="M52 102 Q90 92 128 102 L134 164 Q90 172 46 164 Z" fill="#efe4cf" stroke="#5d3f2b" stroke-width="2.8"/>
+          <!-- Collar trim -->
+          <path d="M62 100 Q90 112 118 100" stroke="#c83737" stroke-width="7" stroke-linecap="round" id="swTrimR" opacity="0.22"/>
+          <!-- Green pine stripe -->
+          <path d="M50 119 Q90 124 130 119" stroke="#2f7d4d" stroke-width="10" id="swStripeG" opacity="0.2"/>
+          <!-- Gold star motif -->
+          <polygon points="90,126 93,134 101,134 95,139 97,147 90,142 83,147 85,139 79,134 87,134" fill="#df9e24" id="swStarY" opacity="0.2"/>
+          <!-- Frost Blue zig-zag -->
+          <path d="M50 148 L62 140 L74 148 L86 140 L98 148 L110 140 L122 148 L131 142" stroke="#3b7db3" stroke-width="4.5" stroke-linejoin="round" fill="none" id="swZigB" opacity="0.2"/>
+          <!-- Candy Pink bottom cuff -->
+          <path d="M47 160 Q90 167 133 160" stroke="#d8648f" stroke-width="7" stroke-linecap="round" id="swCuffP" opacity="0.2"/>
+          <!-- Cocoa belt stitch -->
+          <path d="M49 133 L68 133 M112 133 L131 133" stroke="#7a4b2a" stroke-width="6" stroke-linecap="round" id="swBeltC" opacity="0.2"/>
+
+          <!-- Ears -->
+          <ellipse cx="48" cy="70" rx="11" ry="6" transform="rotate(-18 48 70)" fill="#f7d1b4" stroke="#6b3e24" stroke-width="2"/>
+          <ellipse cx="132" cy="70" rx="11" ry="6" transform="rotate(18 132 70)" fill="#f7d1b4" stroke="#6b3e24" stroke-width="2"/>
+
+          <!-- Head -->
+          <circle cx="90" cy="72" r="35" fill="#f7d1b4" stroke="#6b3e24" stroke-width="2.5"/>
+          <circle cx="71" cy="78" r="5" fill="#eba09b" opacity="0.65"/>
+          <circle cx="109" cy="78" r="5" fill="#eba09b" opacity="0.65"/>
+
+          <!-- Elf Hat -->
+          <path d="M54 54 Q88 4 134 32 Q122 46 126 54 Z" fill="#2f7d4d" stroke="#184229" stroke-width="2.5"/>
+          <rect x="52" y="48" width="76" height="12" rx="6" fill="#c83737" stroke="#68171c" stroke-width="2"/>
+          <circle cx="135" cy="31" r="8" fill="#f4ead5" stroke="#c8b28d" stroke-width="1.5"/>
+
+          <!-- Eyes & Mouth (switched by mood) -->
+          <g id="elfFaceFocused">
+            <circle cx="78" cy="71" r="4" fill="#2d1a10"/>
+            <circle cx="102" cy="71" r="4" fill="#2d1a10"/>
+            <circle cx="79.5" cy="69.5" r="1.4" fill="#fff"/>
+            <circle cx="103.5" cy="69.5" r="1.4" fill="#fff"/>
+            <path d="M80 84 Q90 92 100 84" stroke="#6b341c" stroke-width="3" stroke-linecap="round" fill="none"/>
+          </g>
+          <g id="elfFaceWorried" style="display:none;">
+            <circle cx="78" cy="70" r="5" fill="#fff" stroke="#2d1a10" stroke-width="1.8"/>
+            <circle cx="102" cy="70" r="5" fill="#fff" stroke="#2d1a10" stroke-width="1.8"/>
+            <circle cx="78" cy="70" r="2.2" fill="#2d1a10"/>
+            <circle cx="102" cy="70" r="2.2" fill="#2d1a10"/>
+            <ellipse cx="90" cy="86" rx="6" ry="5" fill="#8f2c2c"/>
+          </g>
+          <g id="elfFaceCheer" style="display:none;">
+            <path d="M72 72 Q78 64 84 72" stroke="#2d1a10" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+            <path d="M96 72 Q102 64 108 72" stroke="#2d1a10" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+            <path d="M77 82 Q90 98 103 82 Z" fill="#9c2a2e" stroke="#4f1215" stroke-width="2"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="elf-bubble" id="elfBubble">Let's weave something cozy!</div>
+
+      <div class="clothesline-box">
+        <div class="clothesline-label">Finished Sweater Line</div>
+        <div class="clothesline-rope" id="clothesline"></div>
+      </div>
+    </aside>
+  </main>
+
+  <div class="fair-isle-bar bottom"></div>
+</div>
+
+<!-- Start Overlay -->
+<div class="overlay visible" id="startOverlay">
+  <div class="card-modal">
+    <div class="modal-badge">North Pole Workshop</div>
+    <h1 class="modal-title">Knitmas Rush</h1>
+    <p class="modal-desc" style="text-align:left"><b>Memorize, then draw.</b> <span class="kb">Hold <b>Shift</b> while dragging</span><span class="tch">Tap <b>Straight line</b>, then drag,</span> for a straight line. The design shows for 7 seconds, then vanishes. Draw it freehand with the right colors, shapes and positions.<br>
+• Your score stays hidden until you press <b>Sew Order!</b><br>
+• Missing lines and extra scribbles both cost points.<br>
+• 85%: ★. 90%: ★★. 95%: ★★★.<br>
+• <b>Peek</b> shows the design for 2 seconds, twice per order.</p>
+
+    <div style="display:flex;justify-content:center;gap:10px;margin-bottom:14px;align-items:center;">
+      <div class="mode-pill">
+        <button id="startCozyBtn" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h11v6a4 4 0 01-4 4H9a4 4 0 01-4-4V9M16 11h2a2 2 0 010 5h-2M9 3v3M13 3v3"/></svg>Cozy</button>
+        <button id="startRushBtn" type="button" class="active"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a7 7 0 100 14 7 7 0 000-14M12 10v4l3 2M9 3h6"/></svg>Rush</button>
+      </div>
+    </div>
+
+    <div style="font-family:'Trebuchet MS',sans-serif;font-size:0.82rem;color:var(--pine-dark);font-weight:bold;margin-bottom:12px;">
+      Best Score: <span id="startBestVal">0</span>
+    </div>
+
+    <button class="primary-btn" id="startPlayBtn" type="button">Start Knitting!</button>
+
+    <div class="quick-levels" id="startQuickLevels"></div>
+  </div>
+</div>
+
+<!-- Order Complete Overlay -->
+<div class="overlay" id="winOverlay">
+  <div class="card-modal">
+    <div class="modal-badge" id="winBadge">Order Complete!</div>
+    <h2 class="modal-title" id="winTitle">Pine Tree Starter</h2>
+    <div class="pair"><figure>Customer's Design<canvas id="knitTarget" width="240" height="270"></canvas></figure><figure>Your Sweater<canvas id="knit" width="240" height="270"></canvas></figure></div>
+    <div style="font:.75rem 'Trebuchet MS',sans-serif">Compare your lines with the original.</div>
+    <div id="matchVal"></div><p id="wish"></p><div class="stars-big" id="winStars"></div>
+    <div class="breakdown" id="winBreakdown"></div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+      <button class="icon-btn reset" id="winReplayBtn" type="button" style="padding:10px 18px;border-radius:999px;font-size:0.9rem;">Replay</button>
+      <button class="icon-btn" id="loseCozyBtn" type="button">Switch to Cozy</button>
+      <button class="primary-btn" id="winNextBtn" type="button">Next order</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  /* --------------------------------------------------------------------------
+     1. DATA: Colors, Symbols & 5 Mathematically Verified Solvable Levels
+     -------------------------------------------------------------------------- */
+  const COLORS = {
+    R: { name: "Cranberry", hex: "#c83737", dark: "#861e1e", light: "#ef827e", icon: "heart", elfId: "swTrimR" },
+    G: { name: "Pine",      hex: "#2f7d4d", dark: "#1b4f2f", light: "#77c294", icon: "pine",  elfId: "swStripeG" },
+    Y: { name: "Gold Star", hex: "#df9e24", dark: "#96650d", light: "#fae08c", icon: "star",  elfId: "swStarY" },
+    B: { name: "Frost Blue",hex: "#3b7db3", dark: "#224e73", light: "#8dc0ea", icon: "snow",  elfId: "swZigB" },
+    P: { name: "Candy Pink",hex: "#d8648f", dark: "#963358", light: "#f4adc8", icon: "diamond", elfId: "swCuffP" },
+    C: { name: "Cocoa",     hex: "#7a4b2a", dark: "#492913", light: "#bd8b66", icon: "berry", elfId: "swBeltC" }
+  };
+
+  const LEVELS = [
+    {
+      id: 1, title: "Pine Tree Starter", motif: "🌲 Evergreen Classic",
+      size: 5, time: 90, knots: [], catInterval: 0,
+      pairs: [
+        { c: "G", start: [0,3], end: [4,1], solution: [[0,3],[0,2],[0,1],[0,0],[1,0],[2,0],[3,0],[4,0],[4,1]] },
+        { c: "R", start: [3,1], end: [2,3], solution: [[3,1],[2,1],[1,1],[1,2],[1,3],[2,3]] },
+        { c: "Y", start: [0,4], end: [3,3], solution: [[0,4],[1,4],[2,4],[3,4],[3,3]] },
+        { c: "B", start: [2,2], end: [4,4], solution: [[2,2],[3,2],[4,2],[4,3],[4,4]] }
+      ]
+    },
+    {
+      id: 2, title: "Snowflake Mittens", motif: "❄️ Frosty Knit",
+      size: 5, time: 95, knots: [[2,2]], catInterval: 0,
+      pairs: [
+        { c: "R", start: [2,0], end: [0,2], solution: [[2,0],[1,0],[0,0],[0,1],[0,2]] },
+        { c: "Y", start: [1,1], end: [4,0], solution: [[1,1],[2,1],[3,1],[3,0],[4,0]] },
+        { c: "G", start: [1,2], end: [3,2], solution: [[1,2],[1,3],[2,3],[3,3],[3,2]] },
+        { c: "B", start: [0,3], end: [4,1], solution: [[0,3],[0,4],[1,4],[2,4],[3,4],[4,4],[4,3],[4,2],[4,1]] }
+      ]
+    },
+    {
+      id: 3, title: "Candy Cane Scarf", motif: "🍭 Peppermint Stripe",
+      size: 6, time: 120, knots: [[2,1],[3,4]], catInterval: 16,
+      pairs: [
+        { c: "R", start: [4,0], end: [0,3], solution: [[4,0],[3,0],[2,0],[1,0],[0,0],[0,1],[0,2],[0,3]] },
+        { c: "Y", start: [0,4], end: [2,5], solution: [[0,4],[0,5],[1,5],[1,4],[2,4],[2,5]] },
+        { c: "G", start: [1,1], end: [4,2], solution: [[1,1],[1,2],[2,2],[3,2],[3,1],[4,1],[4,2]] },
+        { c: "B", start: [1,3], end: [4,4], solution: [[1,3],[2,3],[3,3],[4,3],[4,4]] },
+        { c: "P", start: [3,5], end: [5,0], solution: [[3,5],[4,5],[5,5],[5,4],[5,3],[5,2],[5,1],[5,0]] }
+      ]
+    },
+    {
+      id: 4, title: "Reindeer Jumper", motif: "🦌 Fair Isle Hearth",
+      size: 6, time: 135, knots: [[1,1],[2,4],[4,2]], catInterval: 13,
+      pairs: [
+        { c: "R", start: [0,0], end: [1,5], solution: [[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[1,5]] },
+        { c: "Y", start: [1,0], end: [5,2], solution: [[1,0],[2,0],[3,0],[4,0],[5,0],[5,1],[5,2]] },
+        { c: "C", start: [1,2], end: [4,1], solution: [[1,2],[2,2],[2,1],[3,1],[4,1]] },
+        { c: "B", start: [1,4], end: [3,2], solution: [[1,4],[1,3],[2,3],[3,3],[3,2]] },
+        { c: "G", start: [2,5], end: [5,4], solution: [[2,5],[3,5],[4,5],[5,5],[5,4]] },
+        { c: "P", start: [3,4], end: [5,3], solution: [[3,4],[4,4],[4,3],[5,3]] }
+      ]
+    },
+    {
+      id: 5, title: "Santa's Grand Sweater", motif: "🎅 Royal North Pole",
+      size: 7, time: 155, knots: [[1,2],[2,5],[3,3],[4,1],[5,4]], catInterval: 11,
+      pairs: [
+        { c: "R", start: [0,0], end: [1,6], solution: [[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[0,6],[1,6]] },
+        { c: "G", start: [1,0], end: [6,4], solution: [[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[6,1],[6,2],[6,3],[6,4]] },
+        { c: "Y", start: [1,1], end: [1,5], solution: [[1,1],[2,1],[3,1],[3,2],[2,2],[2,3],[1,3],[1,4],[1,5]] },
+        { c: "P", start: [2,4], end: [3,5], solution: [[2,4],[3,4],[4,4],[4,5],[3,5]] },
+        { c: "C", start: [5,1], end: [5,3], solution: [[5,1],[5,2],[4,2],[4,3],[5,3]] },
+        { c: "B", start: [2,6], end: [5,5], solution: [[2,6],[3,6],[4,6],[5,6],[6,6],[6,5],[5,5]] }
+      ]
+    }
+  ];
+
+  /* --------------------------------------------------------------------------
+     2. WEB AUDIO API SYNTHESIZER (Zero External Assets)
+     -------------------------------------------------------------------------- */
+  const SFX = {
+    ctx: null,
+    muted: false,
+    ensure() {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
+      }
+      if (this.ctx && this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+    },
+    tone(freq, dur, type = "triangle", vol = 0.14, delay = 0, slideTo = null) {
+      if (this.muted || !this.ctx) return;
+      const now = this.ctx.currentTime + delay;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(vol, now + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    },
+    stitch(stepIndex) {
+      const pent = [392, 440, 493.88, 587.33, 659.25, 783.99, 880];
+      const f = pent[stepIndex % pent.length];
+      this.tone(f, 0.09, "triangle", 0.13, 0, f * 1.06);
+    },
+    unravel() {
+      this.tone(290, 0.07, "sine", 0.09, 0, 210);
+    },
+    bump() {
+      this.tone(130, 0.11, "sawtooth", 0.07, 0, 82);
+    },
+    link() {
+      this.tone(523.25, 0.22, "triangle", 0.14, 0);
+      this.tone(659.25, 0.24, "triangle", 0.13, 0.06);
+      this.tone(783.99, 0.34, "sine", 0.15, 0.12);
+    },
+    catMew() {
+      this.tone(620, 0.18, "sine", 0.12, 0, 910);
+      this.tone(910, 0.22, "sine", 0.11, 0.16, 560);
+    },
+    catShoo() {
+      this.tone(740, 0.1, "triangle", 0.14, 0, 1180);
+      this.tone(980, 0.12, "sine", 0.12, 0.08, 1340);
+    },
+    catSwat() {
+      this.tone(220, 0.16, "sawtooth", 0.09, 0, 95);
+    },
+    win() {
+      const chord = [523.25, 659.25, 783.99, 1046.5];
+      chord.forEach((f, i) => this.tone(f, 0.5, "triangle", 0.14, i * 0.08));
+      // tiny sleigh bell shimmer
+      [1567.98, 1760, 2093].forEach((f, i) => this.tone(f, 0.22, "sine", 0.045, 0.2 + i * 0.07));
+    },
+    lose() {
+      this.tone(330, 0.25, "triangle", 0.12, 0);
+      this.tone(293.66, 0.25, "triangle", 0.12, 0.18);
+      this.tone(246.94, 0.42, "triangle", 0.13, 0.36);
+    }
+  };
+
+  /* --------------------------------------------------------------------------
+     3. PROCEDURAL KNITTED WOOL BACKDROP & FALLING WOOL SNOW
+     -------------------------------------------------------------------------- */
+  const bgCanvas = document.getElementById("bgCanvas");
+  const bgCtx = bgCanvas.getContext("2d");
+  const snowFlakes = Array.from({ length: 42 }, () => ({
+    x: Math.random(),
+    y: Math.random(),
+    r: 1.8 + Math.random() * 3.2,
+    vy: 0.0004 + Math.random() * 0.0007,
+    vx: (Math.random() - 0.5) * 0.00035,
+    phase: Math.random() * Math.PI * 2
+  }));
+
+  function resizeBg() {
+    const d = Math.min(devicePixelRatio || 1, 2);
+    bgCanvas.width = innerWidth * d; bgCanvas.height = innerHeight * d; bgCtx.setTransform(d,0,0,d,0,0);
+  }
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function drawBg() {
+    const w = innerWidth, h = innerHeight; bgCtx.clearRect(0,0,w,h);
+    bgCtx.fillStyle = "#f6f0e455";
+    for (const f of snowFlakes) { if (!still) f.y = (f.y + f.vy) % 1; bgCtx.beginPath(); bgCtx.arc(f.x*w, f.y*h, f.r*.6, 0, 7); bgCtx.fill(); }
+  }
+
+  /* --------------------------------------------------------------------------
+     4. GAME STATE & PERSISTENCE
+     -------------------------------------------------------------------------- */
+  const STORAGE_KEY = "knitmas_rush_save_v1";
+  function loadSave() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { bestScore: 0, stars: {} };
+    } catch { return { bestScore: 0, stars: {} }; }
+  }
+  function saveProgress() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData)); } catch {}
+  }
+
+  const saveData = loadSave();
+  let mode = "rush"; // "cozy" | "rush"
+  let levelIdx = 0;
+  let playing = false;
+  let orderWon = false;
+  let paths = {};       // colorKey -> [[r,c], ...]
+  let dragging = null;  // { color, pointerPos: {x,y} }
+  let pointerPos = { x: -100, y: -100 };
+  let timeLeft = 90;
+  let lastTickTs = 0;
+  let totalScore = 0;
+  let streak = 0;
+  let catShooCount = 0;
+  let popCells = new Map(); // "r,c" -> timestamp
+  let particles = [];
+  let wobbleTimer = 0;
+  let hintState = null; // { color, until }
+  let catState = null;  // { r, c, color, born, dur, edge }
+  let nextCatAt = 0;
+
+  /* Canvas metrics */
+  const loomCanvas = document.getElementById("loomCanvas");
+  const ctx = loomCanvas.getContext("2d");
+  let boardPx = 460;
+  let cellPx = 80;
+  let gridPad = 14;
+
+  const isWide = () => matchMedia("(min-width:1000px), (min-width:600px) and (pointer:fine)").matches;
+
+  // Mobile board size: the space left after measuring everything else in the play area
+  function mobileBoardPx(side) {
+    const stage = document.querySelector(".stage"), css = getComputedStyle(stage);
+    const landscape = matchMedia("(orientation: landscape)").matches;
+    const others = landscape ? 0 : document.querySelector(".order-card").offsetHeight +
+      document.getElementById("palette").offsetHeight + 2 * parseFloat(css.rowGap);
+    const availW = landscape ? (stage.clientWidth - parseFloat(css.columnGap)) / 2 : stage.clientWidth;
+    const availH = stage.clientHeight - others - 10; // room for the drop shadow
+    return Math.floor(Math.max(120, Math.min(560, (availW - 8) / (1 + side / 50), availH / 1.35)));
+  }
+
+  function resizeLoom() {
+    const wide = isWide(), dpr = Math.min(devicePixelRatio || 1, 2);
+    const side = wide ? 25 : 14;
+    document.documentElement.style.setProperty("--k", Math.min(innerWidth / 1440, innerHeight / 900));
+    // Size the design preview first: the mobile board size depends on its height
+    const tc = document.getElementById("targetCanvas"), view = wide ? 240 : Math.round(Math.max(68, Math.min(112, innerHeight * 0.115)));
+    tc.style.width = tc.style.height = view + "px"; tc.width = tc.height = view * dpr;
+    boardPx = wide ? 480 : mobileBoardPx(side);
+    loomCanvas.style.width = loomCanvas.style.height = boardPx + "px";
+    loomCanvas.width = loomCanvas.height = Math.floor(boardPx * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const frameEl = document.getElementById("loomFrame"), W = 100 + side * 2, L = side - 6, R = side + 106, u = boardPx / 100;
+    frameEl.style.padding = `${20 * u}px ${side * u}px ${15 * u}px`;
+    const body = `M${W/2-16} 8Q${W/2} 22 ${W/2+16} 8L${R-4} 13Q${R+2} 15 ${R+4} 22L${W-1} 90L${W-side*.7} 98L${R} 56V130Q${W/2} 137 ${L} 130V56L${side*.7} 98L1 90L${L-4} 22Q${L-2} 15 ${L+4} 13Z`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} 135" preserveAspectRatio="none"><defs><pattern id="k" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 0L2 3L4 0" fill="none" stroke="#8c693c" stroke-opacity=".25" stroke-width=".5"/></pattern><clipPath id="c"><path d="${body}"/></clipPath></defs><path d="${body}" fill="#efe2c6"/><path d="${body}" fill="url(#k)"/><g clip-path="url(#c)" fill="none" stroke="#9c2a2e"><path d="M0 130H${W}" stroke-width="14"/><path d="M0 92L${side*.8} 100M${W} 92L${W-side*.8} 100" stroke-width="12"/></g><path d="M${W/2-16} 8Q${W/2} 22 ${W/2+16} 8" fill="none" stroke="#9c2a2e" stroke-width="5"/><path d="${body}" fill="none" stroke="#6d4a2a" stroke-width="1"/></svg>`;
+    frameEl.style.setProperty("background-image", `url("data:image/svg+xml,${encodeURIComponent(svg)}")`, "important");
+
+    gridPad = 12; cellPx = (boardPx - 24) / LEVELS[levelIdx].size;
+    drawTarget();
+  }
+
+  /* --------------------------------------------------------------------------
+     5. LEVEL LOADING & HELPERS
+     -------------------------------------------------------------------------- */
+  const sameCell = (a, b) => a && b && a[0] === b[0] && a[1] === b[1];
+  const cellKey = (r, c) => `${r},${c}`;
+  const isKnot = (lvl, r, c) => lvl.knots.some(k => k[0] === r && k[1] === c);
+
+  function getEndpointAt(lvl, r, c) {
+    for (const p of lvl.pairs) {
+      if (sameCell(p.start, [r, c]) || sameCell(p.end, [r, c])) return p.c;
+    }
+    return null;
+  }
+
+  function isPairLinked(pair) {
+    return pair.solution.every(([r, c]) => paint.get(cellKey(r, c)) === pair.c);
+  }
+  const solPaths = lvl => Object.fromEntries(lvl.pairs.map(p => [p.c, [p.solution]]));
+  // A lone tap on a spool (length 1) is not placed yarn.
+  function colorMap(ps) {
+    const m = new Map();
+    for (const [color, arr] of Object.entries(ps)) arr.flat().forEach(([r, c]) => m.set(cellKey(r, Math.round(c)), color));
+    return m;
+  }
+  const starsFor = pct => pct >= 95 ? 3 : pct >= 90 ? 2 : pct >= 85 ? 1 : 0;
+  function getMatch() {
+    const lvl = LEVELS[levelIdx], want = colorMap(solPaths(lvl)), mine = colorMap(paths);
+    const bad = [];
+    for (const [k, color] of want) if (mine.get(k) !== color) {
+      const [r, c] = k.split(",").map(Number);
+      bad.push({ r, c, color, wrong: mine.has(k) });
+    }
+    const total = want.size, correct = total - bad.length;
+    return { total, correct, bad, pct: Math.floor(correct * 100 / total), placed: mine.size > 0,
+      linkedCount: lvl.pairs.filter(isPairLinked).length };
+  }
+
+  function baseLoad(idx, keepPlaying = true) {
+    levelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+    const lvl = LEVELS[levelIdx];
+    paths = {};
+    paint.clear(); links.clear();
+    pen = lvl.pairs[0].c;
+    renderPalette();
+    dragging = null;
+    orderWon = false;
+    hintState = null;
+    catState = null;
+    catShooCount = 0;
+    particles = [];
+    popCells.clear();
+    timeLeft = lvl.time;
+    nextCatAt = performance.now() + (lvl.catInterval ? lvl.catInterval * 1000 : 9999999);
+    playing = keepPlaying;
+
+    resizeLoom();
+    updateUI();
+    renderLevelPills();
+    renderClothesline();
+    updateElfUI("focused");
+    note = 0; knitRun++;
+    const g = GUESTS[levelIdx];
+    document.getElementById("tipBanner").textContent = `Knit for ${g[1]} ${g[0]}: draw the design. ${COLORS[g[3]].name} yarn on the 🔔 square is +150`;
+  }
+
+  function spawnLint(r, c, hex, count = 7) {
+    const cx = gridPad + (c + 0.5) * cellPx;
+    const cy = gridPad + (r + 0.5) * cellPx;
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 0.8 + Math.random() * 2.2;
+      particles.push({
+        x: cx, y: cy,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 0.6,
+        r: 2.5 + Math.random() * 3.5,
+        color: i % 2 === 0 ? hex : "#f8eedc",
+        life: 1,
+        decay: 0.032 + Math.random() * 0.02
+      });
+    }
+  }
+
+  function spawnConfettiBurst() {
+    const cols = ["#c83737", "#2f7d4d", "#df9e24", "#3b7db3", "#d8648f", "#f4ead5"];
+    for (let i = 0; i < 65; i++) {
+      const ang = -Math.PI / 2 + (Math.random() - 0.5) * 1.9;
+      const spd = 2.5 + Math.random() * 5.8;
+      particles.push({
+        x: boardPx * 0.5 + (Math.random() - 0.5) * 80,
+        y: boardPx * 0.48,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 1.5,
+        r: 4 + Math.random() * 4.5,
+        color: cols[i % cols.length],
+        life: 1,
+        decay: 0.011 + Math.random() * 0.008,
+        rect: true
+      });
+    }
+  }
+
+  /* --------------------------------------------------------------------------
+     6. POINTER INPUT & STRICT NON-CROSSING PATH LOGIC
+     -------------------------------------------------------------------------- */
+  function pointerToCell(clientX, clientY) {
+    const rect = loomCanvas.getBoundingClientRect();
+    const x = (clientX - rect.left) * boardPx / rect.width;
+    const y = (clientY - rect.top) * boardPx / rect.height;
+    pointerPos = { x, y };
+    const c = Math.floor((x - gridPad) / cellPx);
+    const r = Math.floor((y - gridPad) / cellPx);
+    const size = LEVELS[levelIdx].size;
+    if (r < 0 || c < 0 || r >= size || c >= size) return null;
+    return [r, c];
+  }
+
+  const paint = new Map(), links = new Set(); // cell -> color, joined stitches
+  let pen = "R";
+
+  function rebuild() {
+    paths = {};
+    const joined = new Set(), rc = k => k.split(",").map(Number);
+    for (const l of links) {
+      const [a, b] = l.split("|");
+      (paths[paint.get(a)] ||= []).push([rc(a), rc(b)]);
+      joined.add(a); joined.add(b);
+    }
+    for (const [k, col] of paint) if (!joined.has(k)) {
+      const [r, c] = rc(k);
+      (paths[col] ||= []).push([[r, c], [r, c + 0.001]]); // a single stitch
+    }
+  }
+  function erase(k) {
+    paint.delete(k);
+    for (const l of links) if (l.split("|").includes(k)) links.delete(l);
+  }
+
+  function dab(cell, prev) {
+    const [r, c] = cell, k = cellKey(r, c);
+    if (isKnot(LEVELS[levelIdx], r, c)) { wobbleTimer = 12; SFX.bump(); return; }
+    if (pen === "E") {
+      if (!paint.has(k)) return;
+      erase(k); SFX.unravel();
+    } else {
+      const fresh = paint.get(k) !== pen;
+      if (fresh) {
+        erase(k); paint.set(k, pen);
+        popCells.set(k, performance.now());
+        spawnLint(r, c, COLORS[pen].hex, 6);
+        SFX.stitch();
+      }
+      const p = prev && cellKey(...prev);
+      if (p && paint.get(p) === pen) links.add([p, k].sort().join("|"));
+    }
+    rebuild();
+    updateUI();
+    if (getMatch().pct === 100) completeOrder();
+  }
+
+  function handlePointerDown(e) {
+    SFX.ensure();
+    if (!playing || orderWon) return;
+    const cell = pointerToCell(e.clientX, e.clientY);
+    if (catState && cell && Math.hypot(pointerPos.x - (gridPad + (catState.c + 0.5) * cellPx), pointerPos.y - (gridPad + (catState.r + 0.5) * cellPx)) < cellPx * 0.78) {
+      shooCat(); return;
+    }
+    if (!cell) return;
+    dragging = { last: cell };
+    loomCanvas.setPointerCapture?.(e.pointerId);
+    dab(cell, null);
+  }
+
+  /* Stories, bells, carol, knit reveal */
+  const GUESTS=[["🐧","Pip's penguin pal","My belly is SO warm!","G",2,0],["⛄","Frosty","Cozy, but don't let me melt!","B",2,4],
+    ["🐻‍❄️","Nanook","Peppermint perfection!","P",5,3],["🦌","Comet","I can fly in this!","C",3,1],["🎅","Santa","Ho ho! Christmas is saved!","Y",2,3]];
+  const bellRung=()=>{const g=GUESTS[levelIdx];return paint.get(cellKey(g[4],g[5]))===g[3];};
+  const E=659,F=698,G=784,C=523,D=587;
+  const CAROL=[E,E,E,E,E,E,E,G,C,D,E,F,F,F,F,F,E,E,E,E,D,D,E,D,G];
+  let note=0;
+  SFX.stitch=()=>{SFX.tone(CAROL[note++%CAROL.length],0.22,"triangle",0.13);};
+
+  function drawExtras(now){
+    const g=GUESTS[levelIdx], at=(r,c)=>[gridPad+(c+.5)*cellPx,gridPad+(r+.5)*cellPx];
+    const [x,y]=at(g[4],g[5]);
+    ctx.save(); ctx.textAlign="center"; ctx.textBaseline="middle";
+    ctx.lineWidth=4; ctx.strokeStyle=COLORS[g[3]].hex;
+    ctx.beginPath(); ctx.arc(x,y,cellPx*(.3+(bellRung()?0:.04*Math.sin(now/220))),0,7); ctx.stroke();
+    ctx.font=cellPx*.36+"px serif"; ctx.fillText(bellRung()?"✨":"🔔",x,y);
+    const p={solution:LEVELS[levelIdx].pairs[0].solution.slice(0,3)};
+    if(levelIdx===0&&playing&&!paint.size){
+      const n=p.solution.length-1, t=(now/280)%(n+2), k=Math.min(Math.floor(t),n-1), f=Math.min(t-k,1);
+      const a=at(...p.solution[k]), b=at(...p.solution[k+1]);
+      ctx.setLineDash([4,8]); ctx.beginPath(); p.solution.forEach((q,i)=>ctx[i?"lineTo":"moveTo"](...at(...q))); ctx.stroke();
+      ctx.font=cellPx*.5+"px serif"; ctx.fillText("👆",a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f+cellPx*.25);
+    }
+    ctx.restore();
+  }
+
+  let knitRun=0;
+  function knitSweater(){
+    const run=++knitRun, start=performance.now(), g=GUESTS[levelIdx], res=getMatch();
+    const mine=Object.fromEntries(Object.entries(paths).map(([c,a])=>[c,a.slice()]));
+    document.getElementById("wish").textContent="";
+    (function step(now){
+      if(run!==knitRun) return;
+      const t=Math.min(1,Math.max(0,(now-start-400)/1800));
+      drawSweater("knitTarget",solPaths(LEVELS[levelIdx]),1,[]);
+      drawSweater("knit",mine,t,t===1?res.bad:[]);
+      if(t<1) requestAnimationFrame(step);
+      else document.getElementById("wish").textContent=res.pct>=85?g[0]+" "+g[1]+": “"+g[2]+"”":g[0]+" Not quite my design. Please try again!";
+    })(start);
+  }
+
+  function drawSweater(id,ps,t,bad){
+    const k=document.getElementById(id).getContext("2d"), lvl=LEVELS[levelIdx], S=116, ox=62, oy=94, cell=S/lvl.size;
+    const at=(r,c)=>[ox+(c+.5)*cell,oy+(r+.5)*cell];
+    const done=Object.entries(ps).flatMap(([c,a])=>a.map(st=>[c,st.map(p=>at(...p))]));
+    const shirt=new Path2D("M94 52 Q120 74 146 52 L180 64 Q196 70 203 86 L232 190 L200 204 L180 142 L182 250 Q120 260 58 250 L60 142 L40 204 L8 190 L37 86 Q44 70 60 64 Z");
+    const line=(d,w,col,dash=[])=>{k.strokeStyle=col;k.lineWidth=w;k.setLineDash(dash);k.stroke(d);k.setLineDash([]);};
+    const dot=(p,r,col)=>{const o=new Path2D();o.arc(p[0],p[1],r,0,7);k.fillStyle=col;k.fill(o);line(o,1.5,"#e5c158");};
+      k.clearRect(0,0,240,270); k.lineCap=k.lineJoin="round";
+      line(new Path2D("M120 36 Q120 24 130 22 Q136 12 124 8 Q114 8 113 17"),3,"#8a6a45");
+      line(new Path2D("M62 64 L120 36 L178 64"),5,"#8a5a2e");
+      k.save(); k.shadowColor="rgba(60,30,10,.35)"; k.shadowBlur=12; k.shadowOffsetY=6; k.fillStyle="#f3e9d4"; k.fill(shirt); k.restore();
+      k.save(); k.clip(shirt);
+      k.strokeStyle="rgba(140,105,60,.2)"; k.lineWidth=1;
+      for(let y=48;y<262;y+=7) for(let x=4;x<240;x+=8){k.beginPath();k.moveTo(x,y);k.lineTo(x+4,y+5);k.lineTo(x+8,y);k.stroke();}
+      const sh=k.createLinearGradient(8,0,232,0);
+      [[0,.22],[.27,0],[.5,0],[.73,0],[1,.22]].forEach(([o,a])=>sh.addColorStop(o,`rgba(90,55,20,${a})`));
+      k.fillStyle=sh; k.fillRect(0,0,240,270);
+      k.fillStyle="#9c2a2e"; k.fillRect(0,240,240,30);
+      line(new Path2D("M8 190 L40 204 M232 190 L200 204"),24,"#9c2a2e");
+      for(let x=62;x<182;x+=6) line(new Path2D(`M${x} 242 v14`),1.5,"rgba(255,255,255,.3)");
+      k.restore();
+      line(new Path2D("M60 142 L64 88 M180 142 L176 88"),1.5,"rgba(120,85,45,.45)");
+      line(shirt,2,"#8a6a45");
+      line(new Path2D("M94 52 Q120 74 146 52"),9,"#9c2a2e");
+      line(new Path2D("M94 52 Q120 74 146 52"),9,"rgba(255,255,255,.3)",[1.5,4]);
+      for(let r=0;r<lvl.size;r++) for(let c=0;c<lvl.size;c++){k.strokeStyle="rgba(128,96,62,.35)";k.lineWidth=1;k.strokeRect(ox+c*cell,oy+r*cell,cell,cell);}
+      done.forEach(([c,pts],n)=>{
+        const u=Math.min(1,Math.max(0,t*done.length-n))*(pts.length-1), m=Math.floor(u), d=new Path2D();
+        pts.slice(0,m+1).forEach((p,i)=>d[i?"lineTo":"moveTo"](...p));
+        if(m<pts.length-1) d.lineTo(pts[m][0]+(pts[m+1][0]-pts[m][0])*(u-m),pts[m][1]+(pts[m+1][1]-pts[m][1])*(u-m));
+        if(u>0){line(d,cell*.52,COLORS[c].dark);line(d,cell*.38,COLORS[c].hex);line(d,cell*.3,"rgba(255,255,255,.35)",[2,5]);}
+      });
+      lvl.knots.forEach(([r,c])=>dot(at(r,c),cell*.3,"#7a6857"));
+            bad.forEach(b=>{
+        const x=ox+b.c*cell+1.5, y=oy+b.r*cell+1.5, w=cell-3, d=new Path2D();
+        if(b.wrong){d.moveTo(x,y);d.lineTo(x+w,y+w);d.moveTo(x+w,y);d.lineTo(x,y+w);} else d.rect(x,y,w,w);
+        line(d,4,"#fff",b.wrong?[]:[4,2]); line(d,2,"#d10f1a",b.wrong?[]:[4,2]);
+      });
+  }
+
+  function handlePointerMove(e){
+    const t=pointerToCell(e.clientX,e.clientY);
+    if(!t) return;
+    while(dragging&&playing&&!orderWon){
+      const h=dragging.last, dr=t[0]-h[0], dc=t[1]-h[1];
+      if(!dr&&!dc) return;
+      const next=Math.abs(dr)>=Math.abs(dc)?[h[0]+Math.sign(dr),h[1]]:[h[0],h[1]+Math.sign(dc)];
+      dragging.last=next;
+      dab(next,h);
+    }
+  }
+
+  function handlePointerUp() {
+    dragging = null;
+  }
+
+  loomCanvas.addEventListener("pointerdown", handlePointerDown);
+  loomCanvas.addEventListener("pointermove", handlePointerMove);
+  window.addEventListener("pointerup", handlePointerUp);
+  window.addEventListener("pointercancel", handlePointerUp);
+  loomCanvas.addEventListener("contextmenu", e => e.preventDefault());
+
+  /* --------------------------------------------------------------------------
+     7. MITTENS THE WORKSHOP CAT
+     -------------------------------------------------------------------------- */
+  function maybeSpawnCat(now) {
+    const lvl = LEVELS[levelIdx];
+    if (!playing || orderWon || !lvl.catInterval || catState) return;
+    if (now < nextCatAt) return;
+
+    const candidates = [...paint].map(([k, color]) => { const [r, c] = k.split(",").map(Number); return { r, c, color }; });
+    if (!candidates.length) { nextCatAt = now + 4500; return; }
+
+    const pick = candidates[Math.floor(Math.random() * candidates.length)];
+    catState = {
+      r: pick.r, c: pick.c, color: pick.color,
+      born: now, dur: 3500
+    };
+    SFX.catMew();
+    document.getElementById("catPeeker").classList.add("alert");
+    document.getElementById("catAlertBtn").classList.add("visible");
+    updateElfUI("worried", "Mew! Shoo Mittens before she bats!");
+  }
+
+  function shooCat() {
+    if (!catState) return;
+    spawnLint(catState.r, catState.c, "#f6a5b4", 10);
+    catState = null;
+    catShooCount++;
+    totalScore += 50;
+    SFX.catShoo();
+    document.getElementById("catPeeker").classList.remove("alert");
+    document.getElementById("catAlertBtn").classList.remove("visible");
+    nextCatAt = performance.now() + LEVELS[levelIdx].catInterval * 1000;
+    updateUI();
+    updateElfUI("focused", "Nice save! +50 Cat-Whisperer bonus!");
+  }
+
+  function resolveCatSwat() {
+    if (!catState) return;
+    for (const k of [...paint.keys()].slice(-3)) {
+      const [r, c] = k.split(",").map(Number);
+      spawnLint(r, c, COLORS[paint.get(k)].hex, 5);
+      erase(k);
+    }
+    rebuild();
+    SFX.catSwat();
+    wobbleTimer = 14;
+    catState = null;
+    document.getElementById("catPeeker").classList.remove("alert");
+    document.getElementById("catAlertBtn").classList.remove("visible");
+    nextCatAt = performance.now() + LEVELS[levelIdx].catInterval * 1000;
+    updateUI();
+    updateElfUI("focused", "Oops! Mittens unraveled a few stitches.");
+  }
+
+  /* --------------------------------------------------------------------------
+     8. PROCEDURAL CANVAS RENDERING (Stitches, Spools, Knots, Cat Paw, Needle)
+     -------------------------------------------------------------------------- */
+  function drawIcon(ctx, icon, x, y, r, color) {
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.strokeStyle = color;
+    ctx.translate(x, y);
+    if (icon === "heart") {
+      ctx.beginPath();
+      ctx.moveTo(0, r * 0.65);
+      ctx.bezierCurveTo(-r * 1.1, r * 0.05, -r * 0.9, -r * 0.9, 0, -r * 0.3);
+      ctx.bezierCurveTo(r * 0.9, -r * 0.9, r * 1.1, r * 0.05, 0, r * 0.65);
+      ctx.fill();
+    } else if (icon === "pine") {
+      ctx.beginPath();
+      ctx.moveTo(0, -r * 0.8);
+      ctx.lineTo(r * 0.72, r * 0.52);
+      ctx.lineTo(-r * 0.72, r * 0.52);
+      ctx.closePath();
+      ctx.fill();
+    } else if (icon === "star") {
+      ctx.beginPath();
+      for (let i = 0; i < 5; i++) {
+        const a1 = -Math.PI / 2 + (i * Math.PI * 2) / 5;
+        const a2 = a1 + Math.PI / 5;
+        ctx.lineTo(Math.cos(a1) * r * 0.82, Math.sin(a1) * r * 0.82);
+        ctx.lineTo(Math.cos(a2) * r * 0.36, Math.sin(a2) * r * 0.36);
+      }
+      ctx.closePath();
+      ctx.fill();
+    } else if (icon === "snow") {
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 3; i++) {
+        const a = (i * Math.PI) / 3;
+        ctx.beginPath();
+        ctx.moveTo(-Math.cos(a) * r * 0.75, -Math.sin(a) * r * 0.75);
+        ctx.lineTo(Math.cos(a) * r * 0.75, Math.sin(a) * r * 0.75);
+        ctx.stroke();
+      }
+    } else if (icon === "diamond") {
+      ctx.beginPath();
+      ctx.moveTo(0, -r * 0.82);
+      ctx.lineTo(r * 0.66, 0);
+      ctx.lineTo(0, r * 0.82);
+      ctx.lineTo(-r * 0.66, 0);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.58, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawBoard(ctx, paths, now, live) {
+    const lvl = LEVELS[levelIdx], size = lvl.size;
+    // Oatmeal-cream woven base
+    ctx.fillStyle = "#f2e7d2";
+    ctx.fillRect(0, 0, boardPx, boardPx);
+
+    // Subtle alternating wool grid cells with faint V-stitches
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c < size; c++) {
+        const x = gridPad + c * cellPx;
+        const y = gridPad + r * cellPx;
+        ctx.fillStyle = (r + c) % 2 === 0 ? "#f4ead5" : "#ecdfc5";
+        ctx.fillRect(x, y, cellPx, cellPx);
+
+        // Faint stockinette V pattern
+        ctx.strokeStyle = "rgba(138, 108, 72, 0.14)";
+        ctx.lineWidth = 2;
+        ctx.lineCap = "round";
+        const step = Math.max(12, cellPx * 0.34);
+        for (let vy = y + step * 0.4; vy < y + cellPx - 4; vy += step) {
+          for (let vx = x + step * 0.35; vx < x + cellPx - 4; vx += step) {
+            ctx.beginPath();
+            ctx.moveTo(vx - 3.5, vy - 2);
+            ctx.lineTo(vx, vy + 4);
+            ctx.lineTo(vx + 3.5, vy - 2);
+            ctx.stroke();
+          }
+        }
+
+        ctx.strokeStyle = "rgba(128, 96, 62, 0.22)";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x, y, cellPx, cellPx);
+      }
+    }
+
+    // Draw knitted yarn paths
+    for (const p of lvl.pairs) {
+      const arr = paths[p.c] || [];
+      if (!arr.length) continue;
+      const col = COLORS[p.c];
+      const thickness = cellPx * 0.44;
+
+      // Soft shadow under yarn
+      ctx.save();
+      ctx.strokeStyle = "rgba(55, 30, 14, 0.28)";
+      ctx.lineWidth = thickness + 4;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      arr.forEach(st => st.forEach(([r, c], i) => {
+        const px = gridPad + (c + 0.5) * cellPx;
+        const py = gridPad + (r + 0.5) * cellPx + 4;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }));
+      ctx.stroke();
+
+      // Main thick dark border for plump yarn
+      ctx.strokeStyle = col.dark;
+      ctx.lineWidth = thickness + 3;
+      ctx.beginPath();
+      arr.forEach(st => st.forEach(([r, c], i) => {
+        const px = gridPad + (c + 0.5) * cellPx;
+        const py = gridPad + (r + 0.5) * cellPx;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }));
+      ctx.stroke();
+
+      // Main vibrant wool body
+      ctx.strokeStyle = col.hex;
+      ctx.lineWidth = thickness - 2;
+      ctx.stroke();
+
+      // Procedural interlocking V-stitch chevron marks along every segment
+      for (const st of arr) {
+      for (let i = 0; i < st.length - 1; i++) {
+        const [r1, c1] = st[i];
+        const [r2, c2] = st[i + 1];
+        const x1 = gridPad + (c1 + 0.5) * cellPx;
+        const y1 = gridPad + (r1 + 0.5) * cellPx;
+        const x2 = gridPad + (c2 + 0.5) * cellPx;
+        const y2 = gridPad + (r2 + 0.5) * cellPx;
+        const ang = Math.atan2(y2 - y1, x2 - x1);
+        const chevCount = 3;
+        for (let k = 1; k <= chevCount; k++) {
+          const t = k / (chevCount + 1);
+          const cx = x1 + (x2 - x1) * t;
+          const cy = y1 + (y2 - y1) * t;
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(ang);
+          ctx.strokeStyle = col.light;
+          ctx.lineWidth = 2.6;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(-4.5, -thickness * 0.28);
+          ctx.lineTo(4.5, 0);
+          ctx.lineTo(-4.5, thickness * 0.28);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+      }
+      ctx.restore();
+    }
+
+    // Draw Tangled Knots (obstacles)
+    for (const [r, c] of lvl.knots) {
+      const cx = gridPad + (c + 0.5) * cellPx;
+      const cy = gridPad + (r + 0.5) * cellPx;
+      const rad = cellPx * 0.34;
+      ctx.save();
+      // Drop shadow
+      ctx.fillStyle = "rgba(40, 22, 10, 0.32)";
+      ctx.beginPath();
+      ctx.arc(cx, cy + 4, rad, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Crossed wooden pins
+      ctx.strokeStyle = "#6c4322";
+      ctx.lineWidth = 6;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(cx - rad * 1.1, cy - rad * 0.9);
+      ctx.lineTo(cx + rad * 1.1, cy + rad * 0.9);
+      ctx.moveTo(cx + rad * 1.1, cy - rad * 0.9);
+      ctx.lineTo(cx - rad * 1.1, cy + rad * 0.9);
+      ctx.stroke();
+
+      // Snarled jute knot loops
+      ctx.fillStyle = "#7a6857";
+      ctx.strokeStyle = "#473a2f";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, rad * 0.85, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = "#b39f8b";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(cx - 3, cy - 2, rad * 0.48, 0.3, 4.1);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx + 4, cy + 3, rad * 0.36, 1.4, 5.2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+  }
+
+  function drawHint(ctx, now) {
+    if (!hintState) return;
+    const { r, c, color } = hintState, x = gridPad + c * cellPx, y = gridPad + r * cellPx, col = COLORS[color];
+    ctx.save();
+    ctx.globalAlpha = 0.75 + Math.sin(now * 0.012) * 0.2;
+    ctx.fillStyle = col.hex; ctx.fillRect(x + 3, y + 3, cellPx - 6, cellPx - 6);
+    ctx.strokeStyle = "#ffd23f"; ctx.lineWidth = 6; ctx.strokeRect(x + 3, y + 3, cellPx - 6, cellPx - 6);
+    drawIcon(ctx, col.icon, x + cellPx / 2, y + cellPx / 2, cellPx * 0.3, "#fff8eb");
+    ctx.restore();
+  }
+
+  function drawTarget(now = performance.now()) {
+    const cv = document.getElementById("targetCanvas"), k = cv.getContext("2d");
+    const f = cv.width / boardPx;
+    k.setTransform(f, 0, 0, f, 0, 0);
+    drawBoard(k, solPaths(LEVELS[levelIdx]), now, false);
+    drawHint(k, now);
+  }
+
+  function drawLoom(now) {
+    const lvl = LEVELS[levelIdx];
+    const size = lvl.size;
+
+    ctx.save();
+    if (wobbleTimer > 0) {
+      wobbleTimer--;
+      ctx.translate(Math.sin(wobbleTimer * 1.9) * 4, Math.cos(wobbleTimer * 1.5) * 2);
+    }
+
+    drawBoard(ctx, paths, now, true);
+    drawHint(ctx, now);
+
+    // Draw Active Cat Paw Target
+    if (catState) {
+      const elapsed = now - catState.born;
+      const frac = Math.max(0, 1 - elapsed / catState.dur);
+      const tx = gridPad + (catState.c + 0.5) * cellPx;
+      const ty = gridPad + (catState.r + 0.5) * cellPx;
+      const pulse = 1 + Math.sin(now * 0.015) * 0.1;
+
+      ctx.save();
+      // Dashed red ring
+      ctx.strokeStyle = "#d92d34";
+      ctx.lineWidth = 3.5;
+      ctx.setLineDash([7, 5]);
+      ctx.beginPath();
+      ctx.arc(tx, ty, cellPx * 0.48 * pulse, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 3.5s circular countdown ring
+      ctx.strokeStyle = "#ffe07d";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(tx, ty, cellPx * 0.56, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac);
+      ctx.stroke();
+
+      // Cute ginger-and-white tabby paw sliding from top
+      const pawY = ty - cellPx * 0.25 + (1 - frac) * 14;
+      ctx.fillStyle = "#e08742";
+      ctx.strokeStyle = "#69320e";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.ellipse(tx, pawY - cellPx * 0.35, cellPx * 0.22, cellPx * 0.45, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      // White paw tip + pink beans
+      ctx.fillStyle = "#fff4e6";
+      ctx.beginPath();
+      ctx.arc(tx, pawY + 2, cellPx * 0.22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#e9909c";
+      ctx.beginPath(); ctx.arc(tx, pawY + 5, cellPx * 0.08, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(tx - 8, pawY - 4, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(tx, pawY - 7, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(tx + 8, pawY - 4, 4, 0, Math.PI * 2); ctx.fill();
+
+      // "MEW!" tag
+      ctx.fillStyle = "#fff8eb";
+      ctx.strokeStyle = "#c83737";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(tx + 12, pawY - 26, 44, 18, 8);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#9f2027";
+      ctx.font = "bold 10px Trebuchet MS, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("MEW!", tx + 34, pawY - 13);
+      ctx.restore();
+
+      if (elapsed >= catState.dur) resolveCatSwat();
+    }
+
+    // Draw particles (wool lint & confetti)
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const pt = particles[i];
+      pt.x += pt.vx;
+      pt.y += pt.vy;
+      pt.vy += pt.rect ? 0.14 : 0.04;
+      pt.life -= pt.decay;
+      if (pt.life <= 0) { particles.splice(i, 1); continue; }
+      ctx.save();
+      ctx.globalAlpha = pt.life;
+      ctx.fillStyle = pt.color;
+      if (pt.rect) {
+        ctx.translate(pt.x, pt.y);
+        ctx.rotate(pt.life * 8);
+        ctx.fillRect(-pt.r, -pt.r * 0.5, pt.r * 2, pt.r);
+      } else {
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Illustrated wooden knitting needle tracking active drag
+    if (dragging) {
+      ctx.save();
+      ctx.translate(pointerPos.x, pointerPos.y);
+      ctx.rotate(-0.62);
+      ctx.fillStyle = "#c28b52";
+      ctx.strokeStyle = "#5c3917";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(14, -4);
+      ctx.lineTo(56, -4);
+      ctx.lineTo(56, 4);
+      ctx.lineTo(14, 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // Cream needle bead end
+      ctx.fillStyle = "#df9e24";
+      ctx.beginPath();
+      ctx.arc(58, 0, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  /* --------------------------------------------------------------------------
+     9. UI UPDATES, ELF MASCOT & MODALS
+     -------------------------------------------------------------------------- */
+  function formatTime(sec) {
+    const s = Math.max(0, Math.ceil(sec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${m}:${String(r).padStart(2, "0")}`;
+  }
+
+  function updateElfUI(mood, customLine = null) {
+    const svg = document.getElementById("elfSvg");
+    const faceF = document.getElementById("elfFaceFocused");
+    const faceW = document.getElementById("elfFaceWorried");
+    const faceC = document.getElementById("elfFaceCheer");
+    const bubble = document.getElementById("elfBubble");
+
+    svg.classList.remove("elf-cheering", "elf-worried");
+    faceF.style.display = "none";
+    faceW.style.display = "none";
+    faceC.style.display = "none";
+
+    if (mood === "cheer") {
+      faceC.style.display = "inline";
+      svg.classList.add("elf-cheering");
+      bubble.textContent = customLine || "Hooray! A cozy masterpiece!";
+    } else if (mood === "worried") {
+      faceW.style.display = "inline";
+      svg.classList.add("elf-worried");
+      bubble.textContent = customLine || "Hurry! The sleigh bells are close!";
+    } else {
+      faceF.style.display = "inline";
+      bubble.textContent = customLine || "Copy the customer's design!";
+    }
+  }
+
+  function baseUI() {
+    const lvl = LEVELS[levelIdx];
+    const stats = getMatch(), n = starsFor(stats.pct);
+
+    document.getElementById("orderNum").textContent = `Order #${lvl.id} of ${LEVELS.length}`;
+    document.getElementById("orderTitle").textContent = lvl.title;
+    document.getElementById("motifBadge").textContent = lvl.motif;
+    document.getElementById("starsVal").textContent = "★".repeat(n) + "☆".repeat(3 - n);
+    document.getElementById("coverageVal").textContent = `${stats.pct}%`;
+    document.getElementById("coverageFill").style.width = `${stats.pct}%`;
+
+    const timerVal = document.getElementById("timerVal");
+    const timerLabel = document.getElementById("timerLabel");
+    if (mode === "cozy") {
+      timerLabel.textContent = "Cozy Mode";
+      timerVal.textContent = "∞";
+      timerVal.classList.remove("urgent");
+    } else {
+      timerLabel.textContent = "Order Timer";
+      timerVal.textContent = formatTime(timeLeft);
+      timerVal.classList.toggle("urgent", timeLeft <= 15 && playing && !orderWon);
+    }
+
+    updateDock();
+    document.getElementById("scoreVal").textContent = totalScore;
+    document.getElementById("bestVal").textContent = Math.max(saveData.bestScore, totalScore);
+    document.getElementById("streakBadge").textContent = `Streak ×${streak}`;
+
+    // Color legend + Live Elf Sweater illumination
+    const legend = document.getElementById("colorLegend");
+    legend.innerHTML = "";
+    Object.values(COLORS).forEach(col => {
+      const el = document.getElementById(col.elfId);
+      if (el) el.setAttribute("opacity", "0.18");
+    });
+
+    for (const p of lvl.pairs) {
+      const col = COLORS[p.c];
+      const linked = isPairLinked(p);
+      const chip = document.createElement("span");
+      chip.className = "legend-chip" + (linked ? " linked" : "");
+      chip.innerHTML = `<span class="legend-dot" style="background:${col.hex}"></span>${col.name}${linked ? " ✓" : ""}`;
+      legend.appendChild(chip);
+
+      if (linked) {
+        const el = document.getElementById(col.elfId);
+        if (el) el.setAttribute("opacity", "1");
+      }
+    }
+
+    const sewBtn = document.getElementById("sewBtn");
+    const canSew = stats.placed && playing && !orderWon;
+    sewBtn.disabled = !canSew;
+    sewBtn.classList.toggle("ready", canSew && stats.pct >= 85);
+    sewBtn.textContent = canSew ? "Sew Order!" : "Sew Order!";
+  }
+
+  function updateDock() {
+    document.getElementById("dockStatus").innerHTML =
+      `Design Copied: ${getMatch().pct}%<br>${mode === "cozy" ? "☕ Cozy" : "⏱ " + formatTime(timeLeft)}`;
+  }
+
+  function renderPalette() {
+    const wrap = document.getElementById("palette");
+    wrap.innerHTML = "";
+    [...LEVELS[levelIdx].pairs.map(p => p.c), "E"].forEach(k => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = k === "E" ? "Eraser" : COLORS[k].name;
+      b.style.setProperty("--yarn", k === "E" ? "#f4ead5" : COLORS[k].hex);
+      b.setAttribute("aria-pressed", k === pen);
+      b.onclick = () => { pen = k; [...wrap.children].slice(0, -1).forEach(x => x.setAttribute("aria-pressed", x === b)); };
+      wrap.appendChild(b);
+    });
+    const line = document.createElement("button");
+    line.type = "button";
+    line.textContent = "Straight line";
+    line.style.setProperty("--yarn", "linear-gradient(135deg,transparent 40%,#342117 40% 60%,transparent 60%)");
+    line.setAttribute("aria-pressed", lineOn);
+    line.onclick = () => { lineOn = !lineOn; line.setAttribute("aria-pressed", lineOn); };
+    wrap.appendChild(line);
+  }
+
+  function renderLevelPills() {
+    const wrap = document.getElementById("levelPills");
+    wrap.innerHTML = "";
+    LEVELS.forEach((l, i) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "lvl-btn" + (i === levelIdx ? " active" : "") + (saveData.stars[l.id] ? " done" : "");
+      btn.textContent = l.id;
+      btn.title = `Order ${l.id}: ${l.title}`;
+      btn.onclick = () => { SFX.ensure(); loadLevel(i, true); closeOverlays(); };
+      wrap.appendChild(btn);
+    });
+  }
+
+  function renderClothesline() {
+    const wrap = document.getElementById("clothesline");
+    wrap.innerHTML = "";
+    LEVELS.forEach((l, i) => {
+      const stars = saveData.stars[l.id] || 0;
+      const done = stars > 0;
+      const col = done ? ["#c83737", "#2f7d4d", "#3b7db3", "#df9e24", "#9c2a2e"][i] : "#5e7a67";
+      const div = document.createElement("div");
+      div.className = "mini-sweater";
+      div.title = `${l.title} (${stars}/3 ★)`;
+      div.innerHTML = `
+        <svg width="34" height="30" viewBox="0 0 36 32" fill="none">
+          <path d="M9 5 L3 12 L8 15 L10 12 L10 28 L26 28 L26 12 L28 15 L33 12 L27 5 Z"
+                fill="${col}" stroke="${done ? "#f4ead5" : "#3a5241"}" stroke-width="1.6" stroke-linejoin="round" opacity="${done ? 1 : 0.45}"/>
+        </svg>
+        <div class="mini-stars">${done ? "★".repeat(stars) + "☆".repeat(3 - stars) : "·"}</div>
+      `;
+      div.onclick = () => { SFX.ensure(); loadLevel(i, true); closeOverlays(); };
+      wrap.appendChild(div);
+    });
+  }
+
+  function closeOverlays() {
+    document.getElementById("startOverlay").classList.remove("visible");
+    document.getElementById("winOverlay").classList.remove("visible");
+  }
+
+  function completeOrder() {
+    if (orderWon) return;
+    orderWon = true;
+    catState = null;
+    document.getElementById("catPeeker").classList.remove("alert");
+    document.getElementById("catAlertBtn").classList.remove("visible");
+
+    const lvl = LEVELS[levelIdx];
+    const stats = getMatch();
+    const won = stats.pct >= 85;
+    let earnedStars = starsFor(stats.pct);
+
+    const basePts = won ? stats.pct * lvl.pairs.length : 0;
+    const timeBonus = won && mode === "rush" ? Math.floor(timeLeft) * 3 : 0;
+    const perfectBonus = stats.pct >= 95 ? 250 : 0;
+    const catBonus = catShooCount * 50;
+    const bellBonus = won && colorMap(paths).get(cellKey(GUESTS[levelIdx][4], GUESTS[levelIdx][5])) === GUESTS[levelIdx][3] ? 150 : 0;
+    const orderTotal = basePts + timeBonus + perfectBonus + bellBonus;
+    totalScore += orderTotal;
+    streak = won ? streak + 1 : 0;
+    dragging = null;
+    hintState = null;
+    drawTarget();
+
+    if (won && (!saveData.stars[lvl.id] || earnedStars > saveData.stars[lvl.id])) saveData.stars[lvl.id] = earnedStars;
+    if (totalScore > saveData.bestScore) saveData.bestScore = totalScore;
+    saveProgress();
+
+    if (won) { SFX.win(); spawnConfettiBurst(); } else SFX.lose();
+    updateUI();
+    renderLevelPills();
+    renderClothesline();
+    updateElfUI(won ? "cheer" : "worried", !won ? "Let's try that design again!" : earnedStars === 3 ? "PERFECT COPY! Bravo!" : "Warm & wonderful sweater!");
+
+    const isLast = won && levelIdx === LEVELS.length - 1;
+    const totalStarsAll = Object.values(saveData.stars).reduce((a, b) => a + b, 0);
+
+    document.getElementById("winBadge").textContent = !won ? "Order Rejected" : isLast ? "Shift Complete!" : `Order #${lvl.id} Complete!`;
+    document.getElementById("winTitle").textContent = !won ? "Try Again" : isLast ? "Master Knitter!" : lvl.title;
+    document.getElementById("matchVal").textContent = `Design Copied: ${stats.pct}%`;
+    document.getElementById("winReplayBtn").style.display = won ? "" : "none";
+    document.getElementById("loseCozyBtn").style.display = !won && mode === "rush" ? "" : "none";
+    document.getElementById("winStars").innerHTML = [1, 2, 3].map(s => `<span class="${s <= earnedStars ? "on" : ""}">★</span>`).join("");
+
+    document.getElementById("winBreakdown").innerHTML = `
+      <div class="breakdown-row"><span>Design (${stats.pct}%)${won ? "" : " · need 85%"}</span><span>+${basePts}</span></div>
+      ${mode === "rush" ? `<div class="breakdown-row"><span>Rush Time Bonus (${Math.floor(timeLeft)}s × 3)</span><span>+${timeBonus}</span></div>` : ""}
+      ${perfectBonus ? `<div class="breakdown-row"><span>Master weave</span><span>+${perfectBonus}</span></div>` : ""}
+      ${bellBonus ? `<div class="breakdown-row"><span>🔔 Jingle Bell</span><span>+150</span></div>` : ""}
+      ${catBonus ? `<div class="breakdown-row"><span>🐾 Mittens Shooed (${catShooCount} × 50)</span><span>+${catBonus}</span></div>` : ""}
+      <div class="breakdown-row total"><span>Total Score${isLast ? ` • Stars ${totalStarsAll}/15` : ""}</span><span>${totalScore}</span></div>
+    `;
+
+    const nextBtn = document.getElementById("winNextBtn");
+    nextBtn.textContent = !won ? "Try Again" : isLast ? "Play again" : "Next order";
+    nextBtn.onclick = () => {
+      SFX.ensure();
+      closeOverlays();
+      if (!won) loadLevel(levelIdx, true);
+      else if (isLast) { totalScore = 0; streak = 0; loadLevel(0, true); }
+      else loadLevel(levelIdx + 1, true);
+    };
+
+    setTimeout(() => {
+      if (!orderWon) return;
+      document.getElementById("winOverlay").classList.add("visible");
+      knitSweater();
+      if (isLast) { const sl = document.getElementById("sleigh"); sl.classList.remove("go"); void sl.offsetWidth; sl.classList.add("go"); }
+    }, 420);
+  }
+
+  function triggerHint() {
+    SFX.ensure();
+    if (!playing || orderWon) return;
+    const bad = getMatch().bad;
+    if (!bad.length) return;
+    const b = bad.find(x => x.wrong) || bad[0];
+    hintState = { ...b, until: performance.now() + 3500 };
+    SFX.stitch(5);
+    updateElfUI("focused", `The glowing square should be ${COLORS[b.color].name}.${b.wrong ? " Paint over it or erase it." : ""}`);
+  }
+
+  function setMode(nextMode) {
+    mode = nextMode;
+    document.getElementById("modeCozyBtn").classList.toggle("active", mode === "cozy");
+    document.getElementById("modeRushBtn").classList.toggle("active", mode === "rush");
+    document.getElementById("startCozyBtn").classList.toggle("active", mode === "cozy");
+    document.getElementById("startRushBtn").classList.toggle("active", mode === "rush");
+    updateUI();
+  }
+
+  /* --------------------------------------------------------------------------
+     10. BUTTON & KEYBOARD WIRING
+     -------------------------------------------------------------------------- */
+  document.getElementById("modeCozyBtn").onclick = () => setMode("cozy");
+  document.getElementById("modeRushBtn").onclick = () => setMode("rush");
+  document.getElementById("startCozyBtn").onclick = () => setMode("cozy");
+  document.getElementById("startRushBtn").onclick = () => setMode("rush");
+
+  document.getElementById("startPlayBtn").onclick = () => {
+    SFX.ensure();
+    closeOverlays();
+    loadLevel(0, true);
+  };
+  document.getElementById("resetBtn").onclick = () => {
+    SFX.ensure();
+    loadLevel(levelIdx, true);
+  };
+  document.getElementById("hintBtn").onclick = triggerHint;
+  document.getElementById("sewBtn").onclick = () => {
+    SFX.ensure();
+    if (playing && getMatch().placed) completeOrder();
+  };
+  document.getElementById("catAlertBtn").onclick = () => { SFX.ensure(); shooCat(); };
+  document.getElementById("winReplayBtn").onclick = () => { SFX.ensure(); closeOverlays(); loadLevel(levelIdx, true); };
+  document.getElementById("loseCozyBtn").onclick = () => { SFX.ensure(); setMode("cozy"); closeOverlays(); loadLevel(levelIdx, true); };
+
+  const muteBtn = document.getElementById("muteBtn");
+  function toggleMute() {
+    SFX.ensure();
+    SFX.muted = !SFX.muted;
+    muteBtn.setAttribute("aria-pressed", SFX.muted);
+    muteBtn.classList.toggle("muted", SFX.muted);
+  }
+  muteBtn.onclick = toggleMute;
+
+  window.addEventListener("keydown", e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (document.getElementById("startOverlay").classList.contains("visible") && e.key.toLowerCase() !== "m") return;
+    if (e.code === "Space" && catState) { e.preventDefault(); SFX.ensure(); shooCat(); }
+    else if (e.key.toLowerCase() === "r") loadLevel(levelIdx, true);
+    else if (e.key.toLowerCase() === "h") triggerHint();
+    else if (e.key.toLowerCase() === "m") toggleMute();
+    else if (["1","2","3","4","5"].includes(e.key)) {
+      closeOverlays();
+      loadLevel(Number(e.key) - 1, true);
+    }
+  });
+
+  // Populate Quick Level Select on start modal
+  const startQL = document.getElementById("startQuickLevels");
+  LEVELS.forEach((l, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "quick-lvl";
+    b.textContent = `Order ${l.id}`;
+    b.onclick = () => { SFX.ensure(); closeOverlays(); loadLevel(i, true); };
+    startQL.appendChild(b);
+  });
+  document.getElementById("startBestVal").textContent = saveData.bestScore;
+
+  /* ---- FREEHAND MODE (later declarations replace the grid versions) ---- */
+  const L = (c, ...p) => ({ c, p });
+  const O = (c, x, y, r) => L(c, ...Array.from({ length: 25 }, (_, i) => [x + r * Math.cos(i * Math.PI / 12), y + r * Math.sin(i * Math.PI / 12)]));
+  const ART = [
+    [L("G",[50,18],[22,72],[78,72],[50,18]), L("C",[43,72],[43,90],[57,90],[57,72]), L("Y",[50,3],[54,16],[42,8],[58,8],[46,16],[50,3])],
+    [L("B",[50,10],[50,90]), L("B",[15,30],[85,70]), L("B",[85,30],[15,70]), L("B",[40,15],[50,25],[60,15]), L("B",[40,85],[50,75],[60,85]), O("R",50,50,16), O("Y",50,50,6)],
+    [L("R",[35,90],[35,30],[40,15],[55,10],[68,18],[70,35]), L("P",[35,75],[45,68]), L("P",[35,55],[45,48]), L("P",[35,35],[45,28]), L("G",[55,75],[72,55],[92,68],[72,78],[55,75]), L("G",[55,75],[60,92],[76,96],[55,75]), O("Y",58,70,5)],
+    [O("C",50,60,24), L("C",[35,40],[25,20],[10,15]), L("C",[25,20],[30,5]), L("C",[65,40],[75,20],[90,15]), L("C",[75,20],[70,5]), O("B",40,53,4), O("B",60,53,4), O("R",50,70,7), L("G",[25,90],[50,82],[75,90]), L("Y",[30,95],[70,95])],
+    [L("R",[22,35],[55,4],[72,20],[78,35]), L("C",[20,38],[80,38]), O("Y",83,25,6), O("P",50,55,18), O("B",43,50,3), O("B",57,50,3), O("R",50,59,4), L("G",[32,64],[20,78],[35,78],[32,92],[50,86],[68,92],[65,78],[80,78],[68,64]), L("C",[40,68],[50,64],[60,68])]
+  ];
+  LEVELS.forEach((l, i) => { l.pairs = [...new Set(ART[i].map(s => s.c))].map(c => ({ c })); l.knots = []; l.catInterval = 0; l.time = 50 + i * 4; });
+  let lineOn = false, shiftDown = false;
+  ["keydown", "keyup"].forEach(t => window.addEventListener(t, e => { if (e.key === "Shift") shiftDown = t === "keydown"; }));
+  window.addEventListener("blur", () => shiftDown = false);
+  const straight = e => lineOn || shiftDown || e.shiftKey;
+  let strokes = [], peekUntil = 0, peeks = 2, result = null;
+  const NEAR = 1, FAR = 8;
+  const dense = list => list.flatMap(s => s.p.flatMap((b, i) => {
+    const a = s.p[i - 1] || b, n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1])));
+    return Array.from({ length: n }, (_, k) => [a[0] + (b[0] - a[0]) * (k + 1) / n, a[1] + (b[1] - a[1]) * (k + 1) / n, s.c]);
+  }));
+  // Partial credit: full within NEAR, fading to nothing at FAR (nearest point of the same color)
+  const share = (from, to) => from.length ? from.reduce((sum, a) => {
+    let d = Infinity;
+    for (const b of to) if (a[2] === b[2]) d = Math.min(d, Math.hypot(a[0] - b[0], a[1] - b[1]));
+    return sum + Math.max(0, Math.min(1, (FAR - d) / (FAR - NEAR)));
+  }, 0) / from.length : 0;
+  // Center a drawing at (50,50) and scale its longer side to 80, so size and placement don't count
+  const normalize = list => {
+    const pts = list.flatMap(s => s.p);
+    if (!pts.length) return [];
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const side = Math.max(x1 - x0, y1 - y0), f = side > 0 ? 80 / side : 1;
+    return list.map(s => ({ c: s.c, p: s.p.map(([x, y]) => [50 + (x - (x0 + x1) / 2) * f, 50 + (y - (y0 + y1) / 2) * f]) }));
+  };
+  function getMatch() {
+    if (!result) {
+      const want = dense(normalize(ART[levelIdx])), mine = dense(normalize(strokes)), cov = share(want, mine), acc = share(mine, want);
+      result = { pct: Math.min(cov, acc) < 0.4 ? 0 : Math.floor(50 * (cov + acc)), placed: mine.length > 0, bad: [], linkedCount: 0 };
+    }
+    return result;
+  }
+  function isPairLinked() { return false; }
+
+  function paintStrokes(k, list, x, y, size, w) {
+    k.save(); k.lineCap = k.lineJoin = "round";
+    for (const s of list) {
+      k.beginPath();
+      s.p.forEach(([px, py], i) => k[i ? "lineTo" : "moveTo"](x + px * size / 100, y + py * size / 100));
+      if (s.p.length === 1) k.lineTo(x + s.p[0][0] * size / 100 + .1, y + s.p[0][1] * size / 100);
+      k.strokeStyle = COLORS[s.c].dark; k.lineWidth = w + 2; k.stroke();
+      k.strokeStyle = COLORS[s.c].hex; k.lineWidth = w; k.stroke();
+    }
+    k.restore();
+  }
+  function cloth(k, list) {
+    k.fillStyle = "#f4ead5"; k.fillRect(0, 0, boardPx, boardPx);
+    const s = boardPx - 24;
+    paintStrokes(k, list, 12, 12, s, s * .028);
+  }
+  function drawBoard(k) { cloth(k, strokes); }
+  function drawHint() {}
+  function drawTarget(now = performance.now()) {
+    const cv = document.getElementById("targetCanvas"), k = cv.getContext("2d"), f = cv.width / boardPx;
+    k.setTransform(f, 0, 0, f, 0, 0);
+    const wide = isWide(), show = orderWon || (playing && now < peekUntil);
+    cloth(k, show ? ART[levelIdx] : []);
+    k.fillStyle = "#8f1f26"; k.textAlign = "center";
+    if (wide) {
+      k.font = "bold " + boardPx * .09 + "px serif";
+      if (!show) k.fillText("Draw from memory", boardPx / 2, boardPx / 2);
+      else if (!orderWon) k.fillText(Math.ceil((peekUntil - now) / 1000), boardPx - 30, 40);
+    } else {
+      if (!show) {
+        k.font = "bold " + boardPx * .14 + "px serif";
+        k.fillText("Draw from", boardPx / 2, boardPx * .44);
+        k.fillText("memory", boardPx / 2, boardPx * .60);
+      } else if (!orderWon) {
+        k.font = "bold " + boardPx * .17 + "px serif";
+        k.fillText(Math.ceil((peekUntil - now) / 1000), boardPx * .87, boardPx * .19);
+      }
+    }
+  }
+  function drawExtras(now) { drawTarget(now); }
+
+  const point = e => {
+    pointerToCell(e.clientX, e.clientY);
+    return [pointerPos.x, pointerPos.y].map(v => (v - 12) * 100 / (boardPx - 24));
+  };
+  function eraseAt([x, y]) {
+    strokes = strokes.flatMap(s => {
+      const parts = [[]];
+      for (const q of dense([s])) Math.hypot(q[0] - x, q[1] - y) < 5 ? parts.push([]) : parts.at(-1).push(q);
+      return parts.filter(p => p.length > 1).map(p => ({ c: s.c, p }));
+    });
+  }
+  const extraFinger = e => !isWide() && e.isPrimary === false;
+  function handlePointerDown(e) {
+    SFX.ensure();
+    if (!playing || orderWon || extraFinger(e)) return;
+    loomCanvas.setPointerCapture?.(e.pointerId);
+    const q = point(e);
+    dragging = {};
+    if (pen === "E") eraseAt(q); else {
+      // Shift+click (no drag) joins the last end point to here
+      dragging.from = straight(e) ? strokes.at(-1)?.p.at(-1) : null;
+      strokes.push({ c: pen, p: [q] }); SFX.stitch();
+    }
+    result = null;
+  }
+  function handlePointerMove(e) {
+    if (!dragging || !playing || orderWon || extraFinger(e)) return;
+    const q = point(e);
+    if (pen === "E") eraseAt(q);
+    else {
+      const st = strokes.at(-1);
+      if (!st) return;
+      if (straight(e)) { // straight line from where Shift took hold
+        dragging.anchor ??= st.p.length - 1;
+        st.p.splice(dragging.anchor + 1, Infinity, q);
+      } else { delete dragging.anchor; st.p.push(q); }
+    }
+    result = null;
+  }
+  function handlePointerUp(e) {
+    if (!dragging || (e && extraFinger(e))) return;
+    const st = strokes.at(-1), a = st?.p[0];
+    if (dragging.from && st.p.every(b => Math.hypot(b[0] - a[0], b[1] - a[1]) < 2)) st.p = [dragging.from, a];
+    dragging = null; result = null; updateUI();
+  }
+
+  function loadLevel(i, go = true) {
+    strokes = []; result = null; peeks = 2;
+    peekUntil = go ? performance.now() + 7000 : 0;
+    baseLoad(i, go);
+    document.getElementById("tipBanner").textContent = "Memorize the design. It disappears in 7 seconds.";
+  }
+  function triggerHint() {
+    if (!playing || orderWon || !peeks) return;
+    peeks--; peekUntil = performance.now() + 2000;
+    updateElfUI("focused", `Quick peek! ${peeks} left.`);
+  }
+  function updateDock() {
+    document.getElementById("dockStatus").innerHTML = mode === "cozy" ? "☕ Cozy" : "⏱ " + formatTime(timeLeft);
+  }
+  function updateUI() {
+    baseUI();
+    if (orderWon) return;
+    document.getElementById("coverageVal").textContent = "??";
+    document.getElementById("coverageFill").style.width = "0%";
+    document.getElementById("starsVal").textContent = "???";
+    document.getElementById("sewBtn").classList.toggle("ready", strokes.length > 0);
+  }
+  function drawSweater(id) {
+    const k = document.getElementById(id).getContext("2d");
+    k.clearRect(0, 0, 240, 270);
+    k.fillStyle = "#f3e9d4"; k.strokeStyle = "#8a6a45"; k.lineWidth = 3;
+    const shirt = new Path2D("M94 30 Q120 52 146 30 L190 46 L232 170 L200 184 L180 120 L182 250 L58 250 L60 120 L40 184 L8 170 L50 46 Z");
+    k.fill(shirt); k.stroke(shirt);
+    paintStrokes(k, id === "knit" ? strokes : ART[levelIdx], 62, 80, 116, 4);
+  }
+
+  /* --------------------------------------------------------------------------
+     11. MAIN ANIMATION LOOP
+     -------------------------------------------------------------------------- */
+  function frame(now) {
+    if (!lastTickTs) lastTickTs = now;
+    const dt = Math.min((now - lastTickTs) / 1000, 0.1);
+    lastTickTs = now;
+
+    if (playing && !orderWon && mode === "rush") {
+      timeLeft -= dt;
+      if (timeLeft <= 15 && timeLeft + dt > 15 && !catState) updateElfUI("worried", "Hurry! Timer is getting low!");
+      if (timeLeft <= 0) {
+        timeLeft = 0;
+        completeOrder();
+      }
+      document.getElementById("timerVal").textContent = formatTime(timeLeft);
+      document.getElementById("timerVal").classList.toggle("urgent", timeLeft <= 15);
+    }
+
+    maybeSpawnCat(now);
+    if (hintState) {
+      if (now >= hintState.until || !getMatch().bad.some(b => b.r === hintState.r && b.c === hintState.c)) hintState = null;
+      drawTarget(now);
+    }
+    if (mode === "rush" && playing && !orderWon) updateDock();
+    drawBg(now);
+    drawLoom(now);
+    drawExtras(now);
+    requestAnimationFrame(frame);
+  }
+
+  function handleResize() {
+    const wide = isWide(), before = boardPx;
+    resizeBg(); resizeLoom();
+    if (!wide && boardPx !== before) handlePointerUp(); // end a stroke if the loom changed size under the finger
+  }
+  window.addEventListener("resize", handleResize);
+  window.addEventListener("orientationchange", () => { if (!isWide()) requestAnimationFrame(handleResize); });
+  window.visualViewport?.addEventListener("resize", () => { if (!isWide()) requestAnimationFrame(handleResize); });
+  // Mobile: no magnifier or scrolling while drawing; re-measure once the web fonts arrive
+  ["touchstart", "touchmove"].forEach(t => loomCanvas.addEventListener(t, e => { if (!isWide()) e.preventDefault(); }, { passive: false }));
+  document.fonts?.ready.then(() => { if (!isWide()) resizeLoom(); });
+  resizeBg();
+  loadLevel(0, false);
+  requestAnimationFrame(frame);
+  /* ---- STORY INTRO ---- */
+  (() => {
+    const KEY = "knitmasIntroSeen", R = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const ART2 = {"pip": "<g><ellipse cx=\"230\" cy=\"715\" rx=\"100\" ry=\"18\" fill=\"#000\" opacity=\"0.35\" filter=\"url(#iv_soft)\"/><path d=\"M200 640L175 705M250 640L290 695\" fill=\"none\" stroke=\"#174229\" stroke-width=\"34\" stroke-linecap=\"round\"/><ellipse cx=\"165\" cy=\"713\" rx=\"34\" ry=\"16\" fill=\"url(#iv_red)\"/><ellipse cx=\"303\" cy=\"700\" rx=\"34\" ry=\"16\" fill=\"url(#iv_red)\"/><path d=\"M160 660Q170 500 230 495Q295 505 305 650Q230 685 160 660Z\" fill=\"url(#iv_green)\"/><path d=\"M168 615l20 -16l20 16l20 -16l20 16l20 -16l20 16l14 -10\" fill=\"none\" stroke=\"#f4ead5\" stroke-width=\"9\" stroke-linecap=\"round\"/><path d=\"M180 545Q120 525 105 455M280 545Q345 540 372 475\" fill=\"none\" stroke=\"url(#iv_green)\" stroke-width=\"30\" stroke-linecap=\"round\"/><ellipse cx=\"103\" cy=\"447\" rx=\"19\" ry=\"21\" fill=\"url(#iv_skin)\"/><ellipse cx=\"377\" cy=\"466\" rx=\"19\" ry=\"21\" fill=\"url(#iv_skin)\"/><path d=\"M160 425L105 400Q125 460 172 455Z\" fill=\"url(#iv_skin)\"/><path d=\"M295 425L350 390Q340 455 288 458Z\" fill=\"url(#iv_skin)\"/><ellipse cx=\"228\" cy=\"440\" rx=\"75\" ry=\"72\" fill=\"url(#iv_skin)\"/><g class=\"blink\"><ellipse cx=\"203\" cy=\"430\" rx=\"15\" ry=\"18\" fill=\"#fff\"/><ellipse cx=\"208\" cy=\"429\" rx=\"8\" ry=\"10\" fill=\"#3a2010\"/><ellipse cx=\"211\" cy=\"425\" rx=\"3\" ry=\"3\" fill=\"#fff\"/><ellipse cx=\"255\" cy=\"430\" rx=\"15\" ry=\"18\" fill=\"#fff\"/><ellipse cx=\"260\" cy=\"429\" rx=\"8\" ry=\"10\" fill=\"#3a2010\"/><ellipse cx=\"263\" cy=\"425\" rx=\"3\" ry=\"3\" fill=\"#fff\"/></g><path d=\"M185 400q18 -14 34 -3M242 397q18 -11 34 3\" fill=\"none\" stroke=\"#7a4522\" stroke-width=\"5\" stroke-linecap=\"round\"/><g class=\"f0\"><path d=\"M205 475q27 22 54 0\" fill=\"none\" stroke=\"#6e1b20\" stroke-width=\"5\" stroke-linecap=\"round\"/></g><g class=\"f1\"><ellipse cx=\"232\" cy=\"482\" rx=\"13\" ry=\"17\" fill=\"#6e1b20\"/></g><g class=\"f2\"><path d=\"M200 470q32 48 64 0Z\" fill=\"#8f1f26\" stroke=\"#6e1b20\" stroke-width=\"5\" stroke-linecap=\"round\"/></g><ellipse cx=\"185\" cy=\"463\" rx=\"14\" ry=\"9\" fill=\"#e8837c\" opacity=\"0.6\"/><ellipse cx=\"280\" cy=\"463\" rx=\"14\" ry=\"9\" fill=\"#e8837c\" opacity=\"0.6\"/><path d=\"M150 390Q190 260 345 300Q295 325 305 390Z\" fill=\"url(#iv_green)\"/><rect x=\"145\" y=\"372\" width=\"170\" height=\"30\" rx=\"15\" fill=\"url(#iv_red)\"/><ellipse cx=\"348\" cy=\"302\" rx=\"22\" ry=\"22\" fill=\"#fff6e6\"/></g>", "book": "<g><ellipse cx=\"150\" cy=\"120\" rx=\"180\" ry=\"24\" fill=\"#000\" opacity=\"0.4\" filter=\"url(#iv_soft)\"/><path d=\"M-12 12Q70 -30 150 15Q230 -30 312 12V112Q230 80 150 122Q70 80 -12 112Z\" fill=\"url(#iv_red)\"/><path d=\"M0 0Q75 -38 150 8V108Q75 68 0 100Z\" fill=\"url(#iv_page)\"/><path d=\"M300 0Q225 -38 150 8V108Q225 68 300 100Z\" fill=\"url(#iv_page)\"/><path d=\"M75 5L45 50H62L38 76H112L88 50H105Z\" fill=\"none\" stroke=\"#245f3c\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M195 22q30 -15 70 -5M195 45q30 -15 70 -5M195 68q30 -15 70 -5\" fill=\"none\" stroke=\"#b08a5c\" stroke-width=\"4\" stroke-linecap=\"round\"/><ellipse cx=\"150\" cy=\"20\" rx=\"200\" ry=\"110\" fill=\"url(#iv_glow)\"/></g>", "cat": "<g class=\"rot\"><path d=\"M150 -70h110\" fill=\"none\" stroke=\"#fff1d6\" stroke-width=\"5\" stroke-linecap=\"round\" opacity=\"0.45\" class=\"speed\"/><path d=\"M185 -15h140\" fill=\"none\" stroke=\"#fff1d6\" stroke-width=\"5\" stroke-linecap=\"round\" opacity=\"0.45\" class=\"speed\"/><path d=\"M160 45h100\" fill=\"none\" stroke=\"#fff1d6\" stroke-width=\"5\" stroke-linecap=\"round\" opacity=\"0.45\" class=\"speed\"/><path d=\"M95 0C190 10 200 -80 150 -105\" fill=\"none\" stroke=\"#c96c28\" stroke-width=\"34\" stroke-linecap=\"round\"/><path d=\"M188 -60l-24 -4M178 -90l-18 8\" fill=\"none\" stroke=\"#8c3f12\" stroke-width=\"9\" stroke-linecap=\"round\"/><path d=\"M50 30Q80 85 130 80M-55 30Q-100 80 -155 65\" fill=\"none\" stroke=\"#d6782f\" stroke-width=\"34\" stroke-linecap=\"round\"/><ellipse cx=\"135\" cy=\"80\" rx=\"22\" ry=\"15\" fill=\"#fdf4e6\"/><ellipse cx=\"-160\" cy=\"64\" rx=\"23\" ry=\"16\" fill=\"#fdf4e6\"/><ellipse cx=\"10\" cy=\"0\" rx=\"115\" ry=\"58\" fill=\"url(#iv_cat)\"/><path d=\"M118 8l-8 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-8 -2l-8 5\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M71 -35l-9 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M59 43l-8 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-15 23l-6 5\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M70 -40l-6 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M22 40l-9 1\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M68 5l-9 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M82 -10l-5 5\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M75 -10l-10 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M27 24l-7 5\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M52 -33l-7 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M88 23l-6 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M10 -39l-10 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-40 44l-5 3\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-79 32l-7 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M40 16l-6 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M72 40l-5 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-39 34l-10 1\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M99 -8l-8 5\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-86 21l-6 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M9 30l-10 3\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M6 36l-10 5\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-36 30l-7 5\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-84 26l-8 3\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-5 -1l-8 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M110 1l-10 3\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-3 -41l-9 3\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-83 -17l-10 3\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M11 29l-6 3\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-80 -18l-6 3\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-51 -26l-8 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-68 12l-8 5\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-23 -50l-5 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-91 -20l-6 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M64 26l-11 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M92 20l-6 5\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M64 39l-7 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M91 -37l-10 5\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-53 23l-5 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M49 31l-8 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M31 30l-7 1\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-60 -12l-11 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-47 -28l-11 5\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M36 -54l-10 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M106 12l-9 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-84 25l-6 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M74 43l-8 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M33 7l-7 3\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M107 24l-7 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M100 26l-11 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-52 9l-8 5\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M6 20l-8 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M45 14l-11 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-13 29l-6 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-37 0l-9 1\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M10 7l-7 3\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M39 36l-5 1\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M41 -33l-8 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-52 25l-7 5\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-46 43l-7 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-44 19l-11 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M97 21l-9 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M99 26l-6 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-1 27l-9 3\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M51 31l-9 5\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M92 -7l-10 5\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-14 31l-11 3\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-68 6l-10 3\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M68 1l-10 3\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M26 2l-9 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-60 -21l-6 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-13 -51l-9 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M53 -2l-7 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M109 14l-6 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-0 -50l-10 3\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-92 -1l-6 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-82 -27l-7 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M12 10l-10 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M91 31l-8 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-55 -33l-8 1\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M38 -46l-8 3\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-6 -12l-7 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M62 13l-7 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M3 -55l-8 3\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-82 6l-6 3\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-10 -12l-10 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M7 -31l-8 1\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M64 11l-7 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-17 -27l-8 3\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-28 4l-6 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M117 -8l-11 3\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M57 -50l-8 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M37 53l-10 3\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M61 32l-5 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M44 -36l-6 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M22 53l-8 1\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M89 1l-8 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M52 25l-9 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M107 1l-6 1\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M95 -21l-6 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-39 25l-5 3\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-37 28l-9 1\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M92 31l-9 5\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M10 29l-8 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-67 39l-6 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-63 -39l-5 3\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M5 -12l-7 3\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M11 -45l-9 1\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M46 -9l-8 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-18 46l-5 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-24 -25l-8 3\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M32 20l-10 5\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-43 1l-6 5\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-30 6l-10 1\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-8 14l-10 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-86 -22l-7 3\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-59 21l-9 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M65 11l-5 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-79 -1l-6 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M3 28l-9 3\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M109 -15l-6 1\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M102 9l-6 3\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M9 -0l-9 5\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M57 -46l-5 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M44 14l-8 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M99 -17l-7 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-70 11l-11 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M22 53l-7 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M49 20l-7 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M33 10l-8 3\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-30 17l-7 1\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-14 36l-5 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M67 -26l-10 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M101 -12l-9 1\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-82 1l-8 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-44 -47l-10 1\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-28 31l-7 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M38 -46l-8 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M71 -6l-6 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M27 48l-9 5\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-38 1l-10 3\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-46 -47l-10 3\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M36 54l-10 1\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M75 13l-6 5\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-2 -56l-5 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M53 50l-7 1\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-25 -30l-9 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M13 3l-9 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M48 -5l-5 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-53 40l-6 3\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M83 12l-9 5\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M34 32l-6 1\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-75 27l-6 1\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M37 3l-5 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M8 -53l-9 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M95 -12l-9 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-14 27l-11 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M87 -22l-5 1\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M18 38l-5 5\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-32 18l-8 3\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M53 -11l-6 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M53 -44l-7 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-18 31l-6 1\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M42 46l-10 1\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M91 9l-9 5\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M93 -37l-9 1\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M75 23l-7 3\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M17 36l-7 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M8 -52l-7 1\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M46 -28l-8 2\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M17 -28l-10 2\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M68 21l-8 2\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-51 14l-8 2\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M46 -40l-5 1\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-60 -4l-6 5\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M67 -5l-10 2\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M88 -15l-5 2\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M60 -30l-9 4\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M48 -14l-7 3\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M31 14l-10 2\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M18 21l-7 2\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M71 -8l-7 2\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M5 7l-6 3\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M46 -5l-9 3\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M3 -19l-10 4\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-20 1l-9 5\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-6 18l-9 3\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M79 -40l-9 2\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M14 -28l-11 5\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-52 7l-9 5\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-15 -6l-11 3\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-35 -39l-10 3\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-24 11l-10 2\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-66 -15l-10 3\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M50 -47l-10 2\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M103 -24l-8 1\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M70 -21l-6 3\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M36 -24l-6 2\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-48 11l-6 2\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M31 15l-8 3\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M52 4l-7 5\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M85 -2l-6 1\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M36 -22l-7 3\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-15 -26l-8 3\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-45 5l-8 3\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M90 -5l-8 2\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M27 -45l-8 2\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-9 -8l-10 3\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M70 4l-8 1\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M3 -19l-7 4\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-1 -11l-8 3\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M52 -15l-6 5\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M11 -46l-10 5\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-68 -8l-6 2\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M41 -47l-11 2\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M21 -26l-6 2\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M34 -24l-8 5\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M32 10l-8 2\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M57 -6l-10 5\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-17 -44l-10 4\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M69 9l-7 2\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M67 -31l-8 5\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M91 14l-7 3\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M34 -30l-5 3\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-30 17l-8 2\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M19 -19l-6 2\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-37 -40l-7 4\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M19 -8l-11 2\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-24 -27l-8 5\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M49 4l-7 1\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M74 -10l-10 2\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M31 20l-7 2\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-24 -29l-10 5\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M21 5l-10 4\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M75 -36l-9 2\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M92 -8l-8 2\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-17 -31l-5 4\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M21 28l-11 3\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-16 1l-11 4\" fill=\"none\" stroke=\"#ffd29a\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-5 -55q8 25 0 40M30 -55q10 25 2 42M65 -44q9 20 0 34\" fill=\"none\" stroke=\"#8c3f12\" stroke-width=\"9\" stroke-linecap=\"round\" opacity=\"0.75\"/><path d=\"M-165 -40L-160 -112L-112 -75ZM-78 -77L-42 -108L-45 -35Z\" fill=\"url(#iv_cat)\"/><path d=\"M-153 -59L-154 -94L-129 -73ZM-73 -70L-52 -88L-54 -52Z\" fill=\"#f0b5aa\"/><ellipse cx=\"-105\" cy=\"-30\" rx=\"67\" ry=\"58\" fill=\"url(#iv_cat)\"/><path d=\"M-59 -29l-5 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-90 7l-8 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-95 -52l-9 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-49 -17l-6 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-48 -30l-7 3\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-107 -67l-10 1\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-104 -22l-9 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-124 -77l-7 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-144 -43l-6 3\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-110 9l-5 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-99 -36l-9 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-107 -82l-7 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-79 -52l-10 5\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-140 -64l-7 5\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-161 -23l-7 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-154 -15l-8 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-93 8l-11 5\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-99 -25l-10 5\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-118 -16l-11 1\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-123 -71l-7 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-61 -16l-9 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-80 -77l-11 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-53 -58l-10 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-96 -26l-6 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-143 -67l-7 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-89 -22l-6 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-122 -1l-11 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-116 11l-9 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-62 -40l-6 3\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-66 -26l-8 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-135 4l-8 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-93 -44l-6 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-77 -32l-6 5\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-62 -31l-8 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-88 2l-9 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-109 18l-9 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-119 -67l-10 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-57 -10l-7 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-131 -54l-9 3\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-91 -42l-6 1\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-96 -6l-6 3\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-147 2l-10 3\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-158 -41l-6 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-126 -8l-10 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-133 -70l-10 3\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-98 -71l-10 3\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-82 -49l-10 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-122 -78l-10 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-104 -2l-8 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-118 -12l-5 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-56 -2l-10 3\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-50 -37l-7 3\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-89 7l-10 2\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-114 -26l-9 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-120 -66l-7 3\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-75 -1l-9 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-71 -51l-8 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-131 -20l-7 5\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-97 -75l-6 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-131 -59l-9 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-72 -13l-6 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-126 -51l-8 3\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-134 -55l-7 5\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-84 6l-6 3\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-166 -29l-11 3\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-76 7l-5 3\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-67 -9l-8 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-154 -35l-6 3\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-156 -5l-10 4\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><path d=\"M-147 -4l-10 5\" fill=\"none\" stroke=\"#7c360f\" stroke-width=\"1.3\" stroke-linecap=\"round\" opacity=\"0.55\"/><ellipse cx=\"-112\" cy=\"-6\" rx=\"37\" ry=\"25\" fill=\"#fdf4e6\"/><ellipse cx=\"-130\" cy=\"-41\" rx=\"13\" ry=\"15\" fill=\"#d9c23a\"/><ellipse cx=\"-130\" cy=\"-41\" rx=\"5\" ry=\"13\" fill=\"#1c1005\"/><ellipse cx=\"-126\" cy=\"-47\" rx=\"3\" ry=\"3\" fill=\"#fff\"/><ellipse cx=\"-85\" cy=\"-41\" rx=\"13\" ry=\"15\" fill=\"#d9c23a\"/><ellipse cx=\"-85\" cy=\"-41\" rx=\"5\" ry=\"13\" fill=\"#1c1005\"/><ellipse cx=\"-81\" cy=\"-47\" rx=\"3\" ry=\"3\" fill=\"#fff\"/><path d=\"M-119 -20h15l-7 9Z\" fill=\"#c9606c\"/><path d=\"M-112 -11q-8 12 -18 4M-112 -11q8 12 18 4\" fill=\"none\" stroke=\"#5a2a10\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><path d=\"M-135 -8l-60 -10M-135 0l-55 10M-88 -8l55 -18M-88 0l58 2\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><g class=\"lids\"><ellipse cx=\"-130\" cy=\"-41\" rx=\"15\" ry=\"17\" fill=\"#d97c35\"/><path d=\"M-143 -40q13 12 26 0\" fill=\"none\" stroke=\"#3c2214\" stroke-width=\"4\"/><ellipse cx=\"-85\" cy=\"-41\" rx=\"15\" ry=\"17\" fill=\"#d97c35\"/><path d=\"M-98 -40q13 12 26 0\" fill=\"none\" stroke=\"#3c2214\" stroke-width=\"4\"/></g></g>"};
+    const DEFS = "<defs><radialGradient id=\"iv_wall\" cx=\".75\" cy=\".55\" r=\".85\"><stop stop-color=\"#9a6035\"/><stop offset=\"1\" stop-color=\"#2b160a\"/></radialGradient><linearGradient id=\"iv_sky\" x2=\"0\" y2=\"1\"><stop stop-color=\"#101d3d\"/><stop offset=\"1\" stop-color=\"#4b6fa8\"/></linearGradient><radialGradient id=\"iv_fire\" ><stop stop-color=\"#fff2b0\"/><stop offset=\"1\" stop-color=\"#d94f16\"/></radialGradient><radialGradient id=\"iv_glow\" ><stop stop-color=\"#ffcf6a\" stop-opacity=\".75\"/><stop offset=\"1\" stop-color=\"#ff9a2a\" stop-opacity=\"0\"/></radialGradient><radialGradient id=\"iv_cat\" cx=\".4\" cy=\".3\"><stop stop-color=\"#f6b06a\"/><stop offset=\"1\" stop-color=\"#a94f18\"/></radialGradient><radialGradient id=\"iv_skin\" ><stop stop-color=\"#ffe3cc\"/><stop offset=\"1\" stop-color=\"#d9966f\"/></radialGradient><radialGradient id=\"iv_green\" ><stop stop-color=\"#459c64\"/><stop offset=\"1\" stop-color=\"#123a22\"/></radialGradient><radialGradient id=\"iv_red\" ><stop stop-color=\"#cf3d45\"/><stop offset=\"1\" stop-color=\"#5e1117\"/></radialGradient><linearGradient id=\"iv_page\" ><stop stop-color=\"#fffaf0\"/><stop offset=\"1\" stop-color=\"#dcc59b\"/></linearGradient><filter id=\"iv_soft\"><feGaussianBlur stdDeviation=\"12\"/></filter><linearGradient id=\"iv_snow\" x2=\"0\" y2=\"1\"><stop stop-color=\"#ffffff\"/><stop offset=\"1\" stop-color=\"#a9c3e4\"/></linearGradient><linearGradient id=\"iv_wood\" x2=\"0\" y2=\"1\"><stop stop-color=\"#b47a44\"/><stop offset=\"1\" stop-color=\"#4a2812\"/></linearGradient><linearGradient id=\"iv_ink\" x2=\"0\" y2=\"1\"><stop stop-color=\"#4a4660\"/><stop offset=\"1\" stop-color=\"#15101c\"/></linearGradient><linearGradient id=\"iv_gold\" x2=\"0\" y2=\"1\"><stop stop-color=\"#ffe08a\"/><stop offset=\"1\" stop-color=\"#c17c10\"/></linearGradient></defs>";
+    const E = (t, a = "") => `<ellipse ${a}/>`.replace("ellipse", t);
+    const C = (x, y, r, f, a = "") => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${a}/>`;
+    const Q = (x, y, w, h, f, r = 8, a = "") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${a}/>`;
+    const P = (d, f = "none", s = "#6b4122", w = 3, a = "") => `<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${a}/>`;
+    const G = (id, body, a = "") => `<g id="i_${id}" ${a}>${body}</g>`;
+    const T = (x, y, s, text, f = "#f4ead5") => `<text x="${x}" y="${y}" font-size="${s}" font-weight="bold" text-anchor="middle" font-family="Georgia" fill="${f}">${text}</text>`;
+    const trim = y => Array.from({ length: 101 }, (_, i) => P(`M${i*20-800} ${y}l10 -9l10 9l-10 9z`, i%2 ? "#245f3c" : "#8f1f26", "#f4ead5", 1.5)).join("");
+    const eyes = (x, y, d = 14) => `<g class="blink">${C(x-d+1.5,y-1.5,6,"#fff")}${C(x+d+1.5,y-1.5,6,"#fff")}${C(x-d,y,4,"#342117")}${C(x+d,y,4,"#342117")}${C(x-d+1.5,y-1.5,1.4,"#fff")}${C(x+d+1.5,y-1.5,1.4,"#fff")}</g>`;
+    const snow = [1,2,3].map(n => G("s"+n, Array.from({ length: 28 }, (_, i) => { const x = (i*97+n*53)%400, y = (i*61+n*31)%400; return C(x,y,n,"#fff",'opacity=".8"') + C(x,y-400,n,"#fff",'opacity=".8"'); }).join(""))).join("") + [[-800,0],[-400,0],[400,0],[800,0],[-800,400],[-400,400],[0,400],[400,400],[800,400]].map(([x,y]) => [1,2,3].map(n => `<use href="#i_s${n}" x="${x}" y="${y}"/>`).join("")).join("");
+
+    const shadow = (x, y, rx) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${rx/7}" fill="#000" opacity=".35" filter="url(#iv_soft)"/>`;
+    const pine = (x, y, s) => P(`M${x} ${y-90*s}L${x-30*s} ${y-40*s}H${x-14*s}L${x-42*s} ${y}H${x+42*s}L${x+14*s} ${y-40*s}H${x+30*s}Z`,"url(#iv_green)","#cfe0f5",1.5);
+    const fuzz = (x, y, rx, ry, c) => Array.from({ length: 90 }, (_, i) => { const d = Math.sqrt((i*37%90)/90); return P(`M${x+Math.cos(i*2.4)*rx*d} ${y+Math.sin(i*2.4)*ry*d}l-5 4`,"none",c,1.2); }).join("");
+    const outside = Q(-2000,-2000,4400,4400,"url(#iv_sky)",0) + C(320,70,80,"url(#iv_glow)") + C(320,70,28,"#fff1c4") + pine(40,315,1.2) + pine(90,300,.8) + pine(355,320,1.3) + P("M-2000 300H0Q100 240 210 300T400 280H2400V2400H-2000Z","url(#iv_snow)","none") +
+      G("cam", P("M110 220L200 140L290 220Z","url(#iv_red)") + Q(125,215,150,115,"url(#iv_wood)") + Q(240,150,22,45,"#4a2a14",3) + shadow(200,332,100) + C(200,260,80,"url(#iv_glow)") + P("M105 222L200 137L295 222","none","#fff",10) +
+        Q(172,235,56,52,"#f3c862",10,'stroke="#f4ead5" stroke-width="5"') + P("M200 235V287M172 261H228")) + P("M-2000 345H0Q140 305 260 345T400 330H2400V2400H-2000Z","url(#iv_snow)","none");
+    const book = P("M0 0Q28 -16 55 0Q82 -16 110 0V55Q82 40 55 55Q28 40 0 55Z","url(#iv_page)","url(#iv_red)",5) + P("M55 0V55M15 17l13 -8l13 8M70 16h26M70 28h26M20 30h20","none","url(#iv_green)");
+    const inside = Q(-2000,-2000,4400,4400,"url(#iv_wall)",0) + Array.from({ length: 88 }, (_, i) => P(`M${i*50-2000} -2000V330`,"none","#4a2a14")).join("") +
+      Q(30,45,90,85,"url(#iv_sky)",8,'stroke="#e6d5b8" stroke-width="7"') + P("M75 45V130M30 88H120","none","#e6d5b8") +
+      Q(165,30,90,200,"url(#iv_red)",4) + Q(180,150,60,80,"#342117",25) + P("M192 228q5 -55 18 -18q15 -35 18 18Z","url(#iv_gold)","none",0,'id="i_fire"') +
+      Q(-2000,330,4400,2070,"url(#iv_wood)",0) + trim(338) + C(210,210,150,"url(#iv_glow)",'opacity=".6"') + E("ellipse",'cx="200" cy="362" rx="170" ry="24" fill="url(#iv_red)"') + shadow(90,348,55) + shadow(325,338,60) +
+      Q(265,200,12,135,"url(#iv_wood)") + Q(375,200,12,135,"url(#iv_wood)") + Q(260,265,132,16,"url(#iv_wood)") + P("M285 210V265M305 210V265M325 210V265M345 210V265M365 210V265","none","#f4ead5",2) +
+      G("pip", "") + G("glow", C(195,278,75,"#f3c862",'opacity=".35"')) + G("book", `<g transform="scale(.37)">${ART2.book}</g>`) + G("cat", "") + G("fly", "") +
+      Q(-2000,-2000,4400,4400,"#3b6fb6",0,'id="i_cold" opacity="0"');
+
+    const pal = n => ({
+      0: C(200,215,75,"url(#iv_ink)") + E("ellipse",'cx="200" cy="235" rx="48" ry="52" fill="url(#iv_page)"') + eyes(200,180,20) + P("M185 196h30l-15 18Z","url(#iv_gold)") + P("M140 215l-28 45M260 215l28 45","none","#342117",18),
+      1: C(200,285,65,"url(#iv_snow)") + C(200,190,45,"url(#iv_snow)") + eyes(200,180) + P("M200 192l38 8l-38 6Z","url(#iv_gold)") + Q(165,115,70,35,"#342117",4) + Q(150,148,100,10,"#342117",4) + C(200,265,6,"#342117") + C(200,295,6,"#342117"),
+      2: C(150,145,22,"url(#iv_page)") + C(250,145,22,"url(#iv_page)") + E("ellipse",'cx="200" cy="290" rx="80" ry="60" fill="url(#iv_page)"') + C(200,200,68,"url(#iv_page)") + eyes(200,185,24) + C(200,215,13,"#342117") + P("M183 237q17 12 34 0"),
+      3: P("M170 140l-40 -55M145 105l-30 5M230 140l40 -55M255 105l30 5","none","#e6d5b8",9) + E("ellipse",'cx="200" cy="295" rx="65" ry="55" fill="url(#iv_wood)"') + E("ellipse",'cx="200" cy="200" rx="55" ry="68" fill="url(#iv_wood)"') + eyes(200,180,22) + C(200,240,17,"#b32c35"),
+      4: C(200,295,85,"#b32c35") + C(200,190,55,"url(#iv_skin)") + P("M145 195q-5 110 55 100q60 10 55 -100q-55 55 -110 0Z","#fff","#e6d5b8") + P("M145 160Q190 60 270 140L255 162Z","#b32c35") + Q(140,148,120,24,"#fff",12) + C(272,142,15,"#fff") + eyes(200,192,18) + C(200,210,9,"#eba09b")
+    }[n]);
+    const names = ["Pip's penguin pal","Frosty","Nanook","Comet","Santa"];
+    const guests = Q(-2000,-2000,4400,4400,"url(#iv_sky)",0) + P("M-2000 335H0Q200 300 400 335H2400V2400H-2000Z","url(#iv_snow)","none") + names.map((n, i) => G("g"+i, pal(i) + T(200,385,26,n,"#342117"))).join("");
+    const tree = P("M200 105L150 195H175L140 255H260L225 195H250Z","url(#iv_green)","url(#iv_gold)",5) + Q(188,255,24,28,"#6b4122",2);
+    const ask = Q(-2000,-2000,4400,4400,"url(#iv_sky)",0) + C(200,190,190,"url(#iv_glow)") + shadow(200,318,110) + Q(100,70,200,240,"url(#iv_page)",14,'stroke="url(#iv_red)" stroke-width="7"') + G("motif", tree) +
+      G("melt", Array.from({ length: 45 }, (_, i) => C(145+(i*41)%115,110+(i*67)%165,3+i%3,"#9fc4ea")).join("")) + G("pip2", "") + G("count", T(340,75,52,"7","#f3c862"));
+    const finale = Q(-2000,-2000,4400,4400,"url(#iv_wall)",0) + trim(18) + trim(382) + C(200,230,220,"url(#iv_glow)") + shadow(200,355,150) + Q(75,200,16,150,"url(#iv_wood)") + Q(309,200,16,150,"url(#iv_wood)") + Q(75,200,250,16,"url(#iv_wood)") + Q(75,320,250,16,"url(#iv_wood)") +
+      G("loomglow", Array.from({ length: 11 }, (_, i) => P(`M${105+i*19} 216V320`,"none","#f3c862",3)).join("")) +
+      P("M90 270C20 40 390 20 330 150S60 190 110 90S300 30 310 260","none","url(#iv_gold)",6,'id="i_yarn" pathLength="100" stroke-dasharray="100"') +
+      G("title", T(200,105,48,"KNITMAS") + T(200,160,58,"RUSH","#f3c862"));
+
+    const DURATION = 15;
+    const scenes = [outside, inside, inside, guests, ask, finale], starts = [0,2.4,4.8,7.8,10.8,13];
+    const caps = ["Christmas Eve. One last night of knitting.","Every sweater begins in Santa's Pattern Book...","...until Mittens had other ideas.","Five friends. Five sweaters. No patterns.","Each design shows for only 7 seconds. Can you remember it?",""];
+    let el, t, last, raf, ac, out, cur, beat, done, $;
+
+    function actors() {
+      const pip = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s}) translate(-235 -715)">${ART2.pip}</g>`;
+      const a = {}; if ($("pip")) $("pip").innerHTML = pip(90,348,.36); if ($("pip2")) $("pip2").innerHTML = pip(85,365,.42);
+      a.faces = [0,1,2].map(n => ($("pip") || $("pip2")).querySelector(".f"+n));
+      a.faces.forEach((g, n) => g.style.display = n ? "none" : "");
+      const c = $("cat"); if (!c) return { a };
+      c.innerHTML = `<g transform="scale(.42)">${ART2.cat}</g>`;
+      return { a, awake: on => { c.querySelector(".lids").style.display = on ? "none" : ""; c.querySelector(".rot").setAttribute("transform", `rotate(${on ? -22 : 0})`); c.querySelectorAll(".speed").forEach(n => n.style.display = on && t > 5.3 && t < 6.4 ? "" : "none"); } };
+    }
+    let act;
+    const tone = (f, d = .5, v = .08, type = "sine", to, delay = 0) => {
+      if (!ac) return; const n = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();
+      o.type = type; o.frequency.setValueAtTime(f,n); if (to) o.frequency.exponentialRampToValueAtTime(to,n+d);
+      g.gain.setValueAtTime(.0001,n); g.gain.linearRampToValueAtTime(v,n+.02); g.gain.exponentialRampToValueAtTime(.0001,n+d);
+      o.connect(g).connect(out); o.start(n); o.stop(n+d+.05);
+    };
+    const cues = [
+      [5.3, () => { tone(520,.22,.14,"sawtooth",900); tone(900,.42,.14,"sawtooth",380,.22); }],
+      [6.1, () => [0,.06,.14,.22,.32].forEach((d, i) => tone(90+i*137%300,.3,.14,"square",40,d))],
+      [13.15, () => Array.from({ length: 10 }, (_, i) => [2093,2637,3136].forEach(f => tone(f,.18,.025,"sine",0,i*.16)))]
+    ];
+    const set = (id, v) => $(id) && $(id).setAttribute("transform", v);
+    const op = (id, v) => $(id) && $(id).setAttribute("opacity", Math.max(0,Math.min(1,v)));
+    const clamp = v => Math.max(0,Math.min(1,v));
+    const ease = v => { const c = clamp(v); return c * c * (3 - 2 * c); };
+
+    function draw(dt) {
+      const i = starts.filter(s => t >= s).length - 1;
+      if (i !== cur) {
+        if (!(i === 2 && cur === 1)) { $("scene").innerHTML = scenes[i]; if (i === 1 || i === 2 || i === 4) act = actors(); }
+        cur = i; el.querySelector("p").textContent = caps[i];
+        el.querySelector(".go").hidden = i !== 5;
+      }
+      const u = t - starts[i], m = R ? 0 : 1;
+      [1,2,3].forEach(n => set("s"+n, `translate(${m*Math.sin(t*.8+n)*n*2.5} ${m*t*n*9%400})`));
+      if (i === 0) { const p = ease(u/2.4), z = 1 + m*p*.65; set("cam", `translate(200 ${261-m*p*35}) scale(${z}) translate(-200 -261)`); }
+      if (i === 1 || i === 2) {
+        const jump = i === 2 ? ease((t-5.3)/1.0) : 0, k = i === 2 ? ease((t-6.1)/1.7) : 0;
+        act.awake(i === 2 && t > 5.0);
+        set("cat", `translate(${325-130*jump} ${235+40*jump-m*Math.sin(jump*Math.PI)*105})`);
+        set("book", `translate(140 ${250+24*(1-ease(u/1.4))*m*(i === 1)})`); op("glow", i === 1 ? .72+.22*Math.sin(t*2.2)*m : 1-k*2.5);
+        set("pip", `translate(0 ${m*Math.sin(t*2.2)*-3.5})`);
+        act.a.faces.forEach((f, n) => f.style.display = n === (i === 1 ? 2 : t > 5.5 ? 1 : 0) ? "" : "none");
+        op("cold", k*.9); op("fire", 1-k);
+        if (k) $("fly").innerHTML = Array.from({ length: 12 }, (_, n) => {
+          const p = R ? .5 : ease(k*1.25-n*.03), x = 195+(n%2?1:-1)*(1-p)*Math.sin(p*5+n)*120+p*15, y = 275-p*240+Math.sin(n*3)*p*18;
+          return Q(x,y,22,28,"url(#iv_page)",2,`opacity="${1-p*p}" transform="rotate(${p*360+n*30} ${x+11} ${y+14})"`) +
+            (n < 6 ? C(195+Math.cos(n)*k*(R?120:400), 290+Math.sin(n*2)*55-m*Math.abs(Math.sin(k*6))*70*(1-k), 16, ["url(#iv_red)","url(#iv_green)","url(#iv_gold)"][n%3], 'stroke="#f4ead5" stroke-width="3" stroke-dasharray="6 5"') : "");
+        }).join("");
+      }
+      if (i === 3) names.forEach((_, n) => { const on = Math.min(4,u/.6|0) === n; $("g"+n).style.display = on ? "" : "none"; if (on) set("g"+n, `translate(${m*Math.sin(t*7)*2.5} 0)`); });
+      if (i === 4) { const k = ease((u-.7)/1.3); op("motif", u < .7 ? ease(u*2) : 1-k); op("melt", k ? 1-k*.6 : 0); set("melt", `translate(0 ${m*k*70})`); set("pip2", `translate(${m*ease(u-.9)*30} 0)`); $("count").querySelector("text").textContent = Math.max(1,7-(u|0)); }
+      if (i === 5) { $("yarn").style.strokeDashoffset = R ? 0 : 100-ease(u/1.2)*100; op("title", ease((u-.35)/.9)); op("loomglow", ease(u/1.2)); }
+      // stitched wipe across each cut
+      const cut = starts.slice(1).find(s => s !== starts[2] && Math.abs(t-s) < .35);
+      set("wipe", `translate(${cut && !R ? (t-cut)*4800 : 4000} 0)`);
+      $("fade").setAttribute("opacity", cut && R ? 1-Math.abs(t-cut)/.35 : 0);
+      // music box (calm & steady)
+      const b = t/.45 | 0;
+      if (b !== beat) { beat = b; if (t < 5.1 || t >= 7.8) { const notes = t >= 7.8 && t < 13 ? [440,523,659,523,587,494,440,330] : [523,659,784,659,880,784,587,659], f = notes[b%8]; tone(f,.9,.07); tone(f*2,.5,.02); } }
+      cues.forEach(([at, fn]) => { if (t >= at && t-dt < at) fn(); });
+      el.querySelector(".bar i").style.transform = `scaleX(${1-t/DURATION})`;
+    }
+    function tick(now) {
+      const dt = Math.max(0, Math.min((now-last)/1000, .25)); last = now; t = Math.min(DURATION, t+dt);
+      draw(dt);
+      if (t >= DURATION) {
+        el.querySelector(".skip").hidden = true;
+        el.querySelector(".go").focus();
+        return;
+      }
+      raf = requestAnimationFrame(tick);
+    }
+    const unlockAudio = () => { if (ac && ac.state === "suspended") ac.resume().catch(() => {}); };
+    function play() {
+      el.querySelector(".tap").hidden = true;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) {
+        try {
+          ac = new AC();
+          ac.resume().catch(() => {});
+          out = ac.createGain();
+          out.gain.value = SFX.muted ? 0 : 1;
+          out.connect(ac.destination);
+        } catch { ac = null; }
+      }
+      t = 0; cur = beat = -1; last = performance.now(); raf = requestAnimationFrame(tick);
+      el.querySelector(".skip").focus();
+    }
+    const others = () => [...document.body.children].filter(n => n !== el && n.tagName !== "SCRIPT");
+    function end() {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("pointerdown", unlockAudio, true);
+      window.removeEventListener("keydown", unlockAudio, true);
+      if (ac) { try { ac.close()?.catch?.(() => {}); } catch {} ac = null; }
+      others().forEach(n => n.inert = false); el.remove(); el = null;
+      try { localStorage.setItem(KEY,"1"); } catch {}
+      document.getElementById("startPlayBtn").focus();
+    }
+    function open(now) {
+      if (el) return;
+      el = document.createElement("div"); el.id = "intro"; el.setAttribute("role","dialog"); el.setAttribute("aria-label","Story intro");
+      el.innerHTML = `<button type="button" class="skip">Skip story</button><div class="st"><svg viewBox="0 0 400 400">${DEFS}<g id="i_scene">${outside}</g><g style="pointer-events:none">${snow}<g id="i_wipe" transform="translate(4000 0)">${Q(-800,-2000,2000,4400,"#8f1f26",0)}${P("M-45 0l20 40l-20 40l20 40l-20 40l20 40l-20 40l20 40l-20 40l20 40l-20 40M445 0l-20 40l20 40l-20 40l20 40l-20 40l20 40l-20 40l20 40l-20 40l20 40","none","#f4ead5",5)}${P("M-60 200q130 -90 260 0t260 0","none","#df9e24",8,'stroke-dasharray="24 14"')}</g>${Q(-2000,-2000,4400,4400,"#121c33",0,'id="i_fade" opacity="0"')}</g></svg><button type="button" class="tap">Tap to open the storybook</button><button type="button" class="go" hidden>Start Knitting!</button></div><p aria-live="polite"></p><div class="bar"><i></i></div>`;
+      $ = id => el.querySelector("#i_"+id);
+      others().forEach(n => n.inert = true); document.body.append(el);
+      el.querySelector(".skip").onclick = el.querySelector(".go").onclick = end;
+      el.querySelector(".tap").onclick = play;
+      if (now) play(); else el.querySelector(".tap").focus();
+    }
+    window.addEventListener("pointerdown", unlockAudio, true);
+    window.addEventListener("keydown", unlockAudio, true);
+    // Block game shortcuts while the story is open
+    ["keydown","keyup"].forEach(k => window.addEventListener(k, e => { if (el) e.stopImmediatePropagation(); }, true));
+    const w = document.createElement("button"); w.type = "button"; w.id = "watchBtn"; w.className = "quick-lvl"; w.textContent = "Watch Story"; w.onclick = () => open(true);
+    document.getElementById("startPlayBtn").after(w);
+    open(true);
+  })();
+})();
+</script>
+
+
+<script>
+(()=>{
+const $=i=>document.getElementById(i);
+const el=(c,a)=>`<ellipse cx="${a[0]}" cy="${a[1]}" rx="${a[2]}" ry="${a[3]}" fill="${c}"/>`;
+const p=(d,f,s='none',w=0,x='')=>`<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`;
+/* Pip, drawn after the reference */
+const arm=s=>{const X=x=>s>0?x:180-x;return p(`M${X(62)} 120Q${X(30)} 122 ${X(24)} 96`,'none','#1b5233',17)+el('#f3c4a0',[X(23),90,10,11])};
+const eyes=r=>[76,104].map(x=>el('#fff',[x,70,9,r])+el('#3a1e0e',[x+1,71,5,r*.6])+el('#fff',[x+3,68,1.8,1.8])).join('');
+const mouth={f:p('M79 87Q90 98 101 87','#fff','#6b1a1e',2.5),w:el('#6b1a1e',[90,91,6,8]),c:p('M76 84Q90 108 104 84Z','#6b1a1e')+el('#e8837c',[90,94,7,3])};
+const body=(a,b)=>p('M74 162L68 184M106 162L112 184','none','#174429',15)+el('#9d2229',[62,189,18,9])+el('#9d2229',[118,189,18,9])+p('M66 108Q90 98 114 108Q132 135 133 164Q90 176 47 164Q48 135 66 108Z','#2c7248','#123a22',2);
+const head=faces=>p('M58 68L26 50Q36 86 62 88ZM122 68L154 50Q144 86 118 88Z','#f3c4a0','#b97c58',2)+el('#f8d0ae',[90,74,38,36])+el('#e8837c99',[67,83,8,5])+el('#e8837c99',[113,83,8,5])+p('M54 50Q62 2 112 8Q138 14 142 32Q122 28 126 52Z','#2c7248','#123a22',2)+p('M52 50Q90 40 128 50','none','#a32830',14)+el('#fff6e6',[143,35,10,10])+faces;
+const zig=p('M50 150l10-8 10 8 10-8 10 8 10-8 10 8 10-8 10 8','none','#fdf4e6',4);
+const pip=(m,cl='')=>`<g class="breathe ${cl}"><g class="aL">${arm(1)}</g><g class="aR">${arm(-1)}</g>${body()}${zig}${head(`<g class="blinky">${eyes(10)}</g>`+mouth[m])}</g>`;
+const svg=(m,cl,vb='0 0 180 200')=>`<svg viewBox="${vb}" aria-hidden="true">${pip(m,cl)}</svg>`;
+/* side-panel Pip keeps the ids the game toggles */
+const s=$('elfSvg'), part=(id,d,c,w)=>p(d,'none',c,w,`id="${id}" opacity=".2"`);
+s.innerHTML=`<g class="breathe"><g id="elfArmL">${arm(1)}</g><g id="elfArmR">${arm(-1)}</g>${body()}${part('swTrimR','M70 111Q90 122 110 111','#d8444c',7)+part('swStripeG','M56 128Q90 134 124 128','#6fd08f',7)+part('swStarY','M90 131l3 7h8l-6 4 2 7-7-4-7 4 2-7-6-4h8z','#ffd76a',3)+part('swZigB','M50 152l13-7 13 7 14-7 14 7 13-7 13 7','#7cc0f0',4)+part('swCuffP','M50 163Q90 173 130 163','#f08ab0',6)+part('swBeltC','M55 140h16M109 140h16','#e0b07a',5)}${head(`<g id="elfFaceFocused"><g class="blinky">${eyes(10)}</g>${mouth.f}</g><g id="elfFaceWorried" style="display:none">${eyes(11)}${mouth.w}${p('M66 54l18 5M114 54l-18 5','none','#7c360f',3)}</g><g id="elfFaceCheer" style="display:none">${p('M67 72q9-13 18 0M95 72q9-13 18 0','none','#3a1e0e',4)}${mouth.c}</g>`)}</g>`;
+document.querySelector('.elf-title').textContent='Pip’s corner';
+$('catPeeker').querySelectorAll('[fill="#df823c"]').forEach(n=>n.setAttribute('fill','#d6772f'));
+/* workshop backdrop */
+const rnd=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const R=(x,y,w,h,c,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"/>`;
+const yarn=(x,y,r,c)=>el(c,[x,y,r,r])+p(`M${x-r} ${y}q${r} ${-r} ${2*r} 0M${x-r*.8} ${y+r*.5}q${r} ${-r} ${r*1.7} 0M${x-r*.6} ${y-r*.6}q${r} 0 ${r*1.4} ${r}`,'none','#fff6',3)+p(`M${x} ${y+r}q50 20 90 -2t80 4`,'none',c,4);
+const win=x=>`<g>${R(x-12,128,244,264,'#d9bd8c',20)+R(x,140,220,240,'#1c3260',8)}<svg x="${x}" y="140" width="220" height="240">${el('#fff0c2',[160,50,28,28])+el('#eaf2ff',[50,252,160,50])+p('M40 225l28-70 28 70zM150 230l30-90 30 90z','#173f2c')}<g class="fall">${rnd(70,i=>el('#fffc',[i*67%220,i*53%200,2,2])+el('#fffc',[i*67%220,i*53%200+200,2,2]))}</g></svg>${R(x+106,140,8,240,'#d9bd8c')+R(x,256,220,8,'#d9bd8c')+R(x-24,384,268,18,'#8c5a32',8)}</g>`;
+const tree=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})">${R(-10,-20,20,30,'#5a3418')+p('M0-230L55-150H30L80-80H50L100-15H-100L-50-80H-80L-30-150H-55Z','#24633d','#123a22',4)+rnd(9,i=>`<circle class="tw" style="animation-delay:${i*.2}s" cx="${(i*47%110)-55}" cy="${-40-i*17}" r="6" fill="${['#ffd76a','#d8444c','#7cc0f0'][i%3]}"/>`)+p('M0-250l7 15h16l-13 10 5 17-15-10-15 10 5-17-13-10h16z','#ffd76a')}</g>`;
+document.body.insertAdjacentHTML('afterbegin',`<svg id="world" viewBox="0 0 1440 900" preserveAspectRatio="${matchMedia('(min-width:1000px), (min-width:600px) and (pointer:fine)').matches?'xMidYMid meet':'xMidYMid slice'}" aria-hidden="true"><defs><radialGradient id="wg" gradientUnits="userSpaceOnUse" cx="720" cy="450" r="1000"><stop stop-color="#a9683a"/><stop offset="1" stop-color="#2b160a"/></radialGradient></defs>${R(-3000,-3000,7440,6900,'url(#wg)')+rnd(75,i=>R(i*100-3000,-3000,4,6900,'#2b160a88'))+R(-3000,760,7440,3140,'#3d2010')+R(1140,-3000,240,3000,'#7e1c22')+win(70)+R(1140,0,240,760,'#7e1c22')+rnd(20,i=>R(1140,i*36,240,3,'#f4ead533')+rnd(4,j=>R(1140+j*68+(i%2)*34,i*36,3,36,'#f4ead533')))+R(1115,500,290,32,'#5a3418',8)+p('M1180 760V640q80-110 160 0v120z','#1d0d06')+`<g class="fl">${p('M1205 750q-5-70 35-90q0 40 25 30q-5-50 30-70q40 80 15 130z','#e8761f')+p('M1235 750q0-45 30-60q30 30 15 60z','#ffd76a')}</g>`+R(0,760,1440,140,'#3d2010')+el('#7e1c22',[720,830,520,58])+p('M250 830a470 42 0 1 0 940 0a470 42 0 1 0-940 0','none','#fdf4e6',4,'stroke-dasharray="18 14"')+tree(360,780,1.3)+yarn(90,820,42,'#b32c35')+yarn(180,850,30,'#3b7db3')+yarn(1090,815,38,'#245f3c')+yarn(1190,850,32,'#df9e24')+p('M1290 860l90-150M1380 860l-90-150','none','#e8d3a8',9)+p('M0 20q180 90 360 0t360 0t360 0t360 0','none','#1f5232',22)+rnd(36,i=>`<circle class="tw" style="animation-delay:${i%5*.3}s" cx="${i*40+20}" cy="${20+Math.abs(Math.sin((i*40+20)/360*Math.PI))*46}" r="7" fill="${['#ffd76a','#ff6b6b','#8fd0ff'][i%3]}"/>`)}</svg>`);
+/* start screen and win confetti */
+const start=$('startOverlay'),desc=start.querySelector('.modal-desc');
+desc.insertAdjacentHTML('beforebegin',svg('f').replace('<svg','<svg class="pip"')+`<div class="steps"><div><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12M12 9a3 3 0 100 6 3 3 0 000-6"/></svg>Look</div><div><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l4-1L19 8l-3-3L4 17l-1 4"/></svg>Draw</div><div><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20L19 5M16 3l5 5M4 20q8 3 8-6"/></svg>Sew</div></div>`);
+const d=document.createElement('details');d.innerHTML='<summary>Scoring rules and order select</summary>';d.append(desc,$('startQuickLevels'));$('startPlayBtn').parentNode.append(d);
+const w=$('winOverlay');let was=false;
+new MutationObserver(()=>{const on=w.classList.contains('visible');if(on===was)return;was=on;
+ if(on&&$('winStars').querySelector('.on')&&!matchMedia('(prefers-reduced-motion:reduce)').matches)
+ for(let i=0;i<30;i++){const c=document.createElement('i');c.className='confetti';c.style.cssText=`left:${i*29%100}vw;animation-delay:${i%6*.06}s;background:${['#b4303a','#1f5c43','#e8b04b','#f6f0e4'][i%4]}`;document.body.append(c);setTimeout(()=>c.remove(),2400)}
+}).observe(w,{attributes:true,attributeFilter:['class']});
+})();
+</script>
+</body>
+</html>
