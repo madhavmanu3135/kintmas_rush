@@ -19,7 +19,7 @@ There's nothing to install or build.
 python -m http.server 8000
 ```
 
-The 3D graphics and fonts load from the internet. If 3D doesn't work on your device, the game switches to a 2D version.
+The 3D graphics and fonts load from the internet. A WebGL-capable browser is required to play.
 
 ## How to Play
 

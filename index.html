@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <title>Knitmas Rush — North Pole Sweater Loom</title>
 
-<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@400;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@400;700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{--navy:#101a30;--snow:#f6f0e4;--cran:#b4303a;--pine:#1f5c43;--gold:#e8b04b;--crimson:var(--cran);--cream:var(--snow);--pine-dark:var(--pine);--shadow:0 8px 24px #00000038;--r:16px}
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;min-height:100%;background:var(--navy);color:var(--navy);font-family:"Mountains of Christmas",Nunito,Georgia,serif;font-weight:700}
 button{font:700 15px "Mountains of Christmas",Nunito,Georgia,serif;cursor:pointer;border:0;border-radius:999px;transition:transform .15s,filter .15s,opacity .2s}
 button:hover{filter:brightness(1.08)}button:active{transform:scale(.96)}button:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}button:disabled{opacity:.45;cursor:default}
-#bgCanvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#bgCanvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;display:none}
 .app-shell{position:relative;max-width:1280px;margin:auto;padding:16px;min-height:100dvh}
 .fair-isle-bar,#dock,#catPeeker,#catAlertBtn,.clothespin,.screw,.brand-sub,.motif-badge,.color-legend,.progress-wrap,.stat-box:first-child,.tip-banner{display:none!important}
 .topbar,.controls-group,.brand,.level-pills,.mode-pill{display:flex;align-items:center;gap:8px}
@@ -181,14 +181,14 @@ details{margin-top:2px}
 /* top-center timer, progress bar & phase HUD */
 .top-hud{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:12;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 18px 9px;min-width:min(360px,calc(100vw - 24px));max-width:calc(100vw - 20px - env(safe-area-inset-left) - env(safe-area-inset-right));background:#f6ecd6f5;color:#3a2012;border:3px solid #6e4324;outline:2px solid #d59b52;border-radius:16px;box-shadow:0 6px 20px rgba(32,14,4,.32);pointer-events:none;font-family:"Mountains of Christmas",Nunito,Georgia,serif}
 .top-hud[hidden]{display:none!important}
-.hud-brand{display:none;font-family:"Mountains of Christmas",Georgia,serif;font-size:16px;font-weight:700;color:#8f1f26;letter-spacing:.3px;line-height:1}
+.hud-brand{display:none;font-family:"Mountains of Christmas",Georgia,serif;font-size:16px;font-weight:700;color:#8f1f26;letter-spacing:.4px;line-height:1;-webkit-text-stroke:.04em currentColor;paint-order:stroke fill}
 .hud-timer-row{display:flex;align-items:center;gap:12px;width:100%}
 .hud-timer-group{display:flex;align-items:center;gap:6px;flex:none}
 .hud-timer-icon{font-size:20px;line-height:1}
-.hud-timer-val{font-family:Nunito,system-ui,sans-serif;font-size:clamp(22px,2.8vw,30px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:#3a2012}
+.hud-timer-val{font-family:Nunito,system-ui,sans-serif;font-size:clamp(22px,2.8vw,30px);font-weight:900;line-height:1;font-variant-numeric:tabular-nums;color:#3a2012}
 .hud-bar-track{flex:1;min-width:110px;height:12px;border-radius:999px;background:#dfd0b4;border:1.5px solid #9f7548;overflow:hidden;box-shadow:inset 0 1px 3px rgba(58,32,18,.22)}
 .hud-bar-fill{height:100%;width:100%;border-radius:999px;background:linear-gradient(90deg,#246b47,#d89426);transition:width .18s linear,background-color .2s}
-.hud-phase{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:3px 14px;border-radius:999px;font-size:clamp(14px,1.7vw,17px);font-weight:700;letter-spacing:.3px;background:#6e4324;color:#fff8ea}
+.hud-phase{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:3px 14px;border-radius:999px;font-size:clamp(14px,1.7vw,17px);font-weight:700;letter-spacing:.5px;background:#6e4324;color:#fff8ea;-webkit-text-stroke:.055em currentColor;paint-order:stroke fill}
 .hud-phase.is-memorize{background:#1f5c43;color:#fff8ea}
 .hud-phase.is-draw{background:#8f1f26;color:#fff8ea}
 .top-hud.urgent{border-color:#b81d27;outline-color:#ff7878;background:#fff1ef;animation:hudPulse .9s ease-in-out infinite}
@@ -219,9 +219,10 @@ body:not(.wood3d) .app-shell{padding-top:calc(54px + env(safe-area-inset-top))}
 }
 @media(prefers-reduced-motion:reduce){.top-hud.urgent,#elfSvg.elf-cheering,#elfSvg.elf-worried{animation:none!important}}
 
-/* workshop style */
-body.wood3d{background:#4a2e1f;overflow:hidden}
-body.wood3d .app-shell{visibility:hidden}body.wood3d #bgCanvas,body.wood3d #world{display:none}
+/* workshop style (3D only) */
+body{background:#4a2e1f;overflow:hidden}
+.app-shell{visibility:hidden}
+#bgCanvas,#world{display:none}
 #gl{position:fixed;inset:0;z-index:1;touch-action:none}
 #ui button{position:fixed;z-index:2;opacity:0;pointer-events:none;width:64px;height:44px;margin:-22px -32px}
 #ui button:focus-visible{opacity:1;background:none;color:transparent;border:3px solid #fff;border-radius:8px}
@@ -230,6 +231,40 @@ body.wood3d .app-shell{visibility:hidden}body.wood3d #bgCanvas,body.wood3d #worl
 .wood3d .card-modal button{font-family:"Mountains of Christmas",Nunito,Georgia,serif}.wood3d .modal-title{font-family:"Mountains of Christmas",Georgia,serif;color:#8f1f26}
 .wood3d .primary-btn{background:#e8b04b;color:#3a2012;border-radius:12px;box-shadow:0 4px 0 #96650d}
 .wood3d #startOverlay .mode-pill button.active{background:#6e4324;color:#f4ead5}
+/* sweater party finale */
+body.party-open #topHud,body.party-open .app-shell{visibility:hidden!important}
+#partyOverlay{position:fixed;inset:0;z-index:9998;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));pointer-events:auto;background:transparent;color:var(--cream);font-family:"Mountains of Christmas",Georgia,serif;overflow:hidden}
+#partyOverlay.party-2d{background:radial-gradient(ellipse at 50% 18%,#2c4278 0%,#131f44 58%,#0b142d 100%);overflow:auto}
+#partyOverlay .party-head{position:relative;z-index:3;text-align:center;pointer-events:none;text-shadow:0 3px 12px rgba(0,0,0,.75)}
+#partyOverlay .party-badge{display:inline-block;padding:3px 14px;border-radius:999px;background:rgba(143,31,38,.92);border:1.5px solid var(--gold);font-size:clamp(.82rem,2.2vw,.98rem);letter-spacing:.04em;color:#fff6e2}
+#partyOverlay .party-title{margin:4px 0 0;font-size:clamp(1.75rem,5vw,2.75rem);line-height:1.05;color:#ffe6a8}
+#partyOverlay .party-labels{position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+#partyOverlay .party-label{position:absolute;left:0;top:0;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;padding:3px 10px 4px;border-radius:12px;background:rgba(16,26,52,.84);border:1.5px solid rgba(232,176,75,.72);box-shadow:0 4px 12px rgba(0,0,0,.45);color:#fff8ea;font-size:clamp(12px,2vw,16px);line-height:1.05;white-space:nowrap;opacity:0;transition:opacity .25s ease}
+#partyOverlay .party-label small{font-family:Nunito,system-ui,sans-serif;font-size:clamp(9px,1.25vw,10.5px);font-weight:800;color:#ffd97c;letter-spacing:.02em;margin-top:1px}
+#partyOverlay .party-actions{position:relative;z-index:3;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:6px 0}
+#partyOverlay .party-actions button{min-height:46px;padding:10px 24px;font-size:clamp(1rem,2.5vw,1.15rem);border:2px dashed var(--cream);box-shadow:0 5px 16px rgba(0,0,0,.45)}
+#partyOverlay .party-watch{background:var(--pine);color:var(--cream)}
+#partyOverlay .party-continue{background:var(--gold);color:#3a2012;border-color:#6e4324}
+#partyOverlay .party-2d-stage{position:relative;z-index:2;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;width:100%;max-width:1180px;align-items:end;margin:auto 0;padding:12px 6px}
+#partyOverlay .party-2d-card{display:flex;flex-direction:column;align-items:center;gap:4px;opacity:0;transform:scale(.4) translateY(24px);transition:opacity .35s ease,transform .45s cubic-bezier(.22,1.35,.36,1)}
+#partyOverlay .party-2d-card.in{opacity:1;transform:scale(1) translateY(0)}
+#partyOverlay .party-2d-card.cheer .party-2d-avatar{animation:partyCheer .7s ease-in-out infinite alternate}
+#partyOverlay .party-2d-avatar{position:relative;width:100%;max-width:150px;aspect-ratio:1/1.15;display:flex;align-items:center;justify-content:center}
+#partyOverlay .party-2d-avatar>svg{width:100%;height:100%;overflow:visible}
+#partyOverlay .party-2d-sw{position:absolute;border-radius:10px;border:2px solid #8a6a45;box-shadow:0 3px 10px rgba(0,0,0,.35);pointer-events:none;image-rendering:auto}
+#partyOverlay .party-2d-tag{padding:2px 9px;border-radius:999px;background:rgba(16,26,52,.86);border:1.5px solid rgba(232,176,75,.72);font-size:clamp(12px,1.8vw,15px);line-height:1.1;text-align:center;color:#fff8ea;white-space:nowrap}
+#partyOverlay .party-2d-tag small{display:block;font-family:Nunito,system-ui,sans-serif;font-size:9.5px;font-weight:800;color:#ffd97c}
+#partyOverlay .party-2d-snow{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+#partyOverlay .party-2d-snow i{position:absolute;top:-12px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.75;animation:partySnow 7s linear infinite}
+@keyframes partyCheer{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-8px) rotate(3deg)}}
+@keyframes partySnow{from{transform:translateY(-10vh) translateX(0)}to{transform:translateY(110vh) translateX(24px)}}
+@media (max-width:760px),(orientation:portrait){
+#partyOverlay .party-2d-stage{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:520px}
+}
+@media (prefers-reduced-motion:reduce){
+#partyOverlay .party-label,#partyOverlay .party-2d-card{transition:none!important}
+#partyOverlay .party-2d-card.cheer .party-2d-avatar,#partyOverlay .party-2d-snow i{animation:none!important}
+}
 </style>
 </head>
 <body>
@@ -1198,33 +1233,50 @@ body.wood3d .app-shell{visibility:hidden}body.wood3d #bgCanvas,body.wood3d #worl
     phase: Math.random() * Math.PI * 2
   }));
 
-  function resizeBg() {
-    const d = Math.min(devicePixelRatio || 1, 2);
-    bgCanvas.width = innerWidth * d; bgCanvas.height = innerHeight * d; bgCtx.setTransform(d,0,0,d,0,0);
-  }
+  function resizeBg() {}
   const motionQuery = matchMedia("(prefers-reduced-motion: reduce)");
   let still = motionQuery.matches;
   motionQuery.addEventListener?.("change", e => { still = e.matches; });
-  function drawBg() {
-    const w = innerWidth, h = innerHeight; bgCtx.clearRect(0,0,w,h);
-    bgCtx.fillStyle = "#f6f0e455";
-    for (const f of snowFlakes) { if (!still) f.y = (f.y + f.vy) % 1; bgCtx.beginPath(); bgCtx.arc(f.x*w, f.y*h, f.r*.6, 0, 7); bgCtx.fill(); }
-  }
+  function drawBg() {}
 
   /* --------------------------------------------------------------------------
      4. GAME STATE & PERSISTENCE
      -------------------------------------------------------------------------- */
   const STORAGE_KEY = "knitmas_rush_save_v1";
+  function isValidDesign(d) {
+    return !!(d && typeof d === "object" && Array.isArray(d.strokes) && d.strokes.length > 0 && d.strokes.some(s => s && COLORS[s.c] && Array.isArray(s.p) && s.p.length > 0));
+  }
   function loadSave() {
     try {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { bestScore: 0, stars: {} };
-    } catch { return { bestScore: 0, stars: {} }; }
+      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY)) || { bestScore: 0, stars: {} };
+      if (!raw || typeof raw !== "object") return { bestScore: 0, stars: {}, designs: {} };
+      if (!raw.stars || typeof raw.stars !== "object") raw.stars = {};
+      if (!raw.designs || typeof raw.designs !== "object") raw.designs = {};
+      return raw;
+    } catch { return { bestScore: 0, stars: {}, designs: {} }; }
   }
   function saveProgress() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData)); } catch {}
   }
 
   const saveData = loadSave();
+  let sessionDesigns = {}; // in-memory dev-cheat wins (never persisted)
+  let designSeq = Math.max(0, ...Object.values(saveData.designs || {}).map(d => Number(d?.at) || 0));
+  function getEffectiveDesigns() {
+    const out = {};
+    for (const lvl of LEVELS) {
+      const id = lvl.id;
+      const cand = sessionDesigns[id] || saveData.designs?.[id];
+      if (isValidDesign(cand)) out[id] = cand;
+    }
+    return out;
+  }
+  function clearAllDesigns() {
+    sessionDesigns = {};
+    saveData.designs = {};
+    designSeq = 0;
+    saveProgress();
+  }
   let mode = "rush"; // "cozy" | "rush"
   let levelIdx = 0;
   let playing = false;
@@ -2196,6 +2248,16 @@ body.wood3d .app-shell{visibility:hidden}body.wood3d #bgCanvas,body.wood3d #worl
     drawTarget();
 
     /* DEV CHEAT START */
+    if (won) {
+      const rec = { orderId: lvl.id, strokes: cloneStrokes(strokes), pct: stats.pct, at: ++designSeq };
+      if (cheatedWin) {
+        sessionDesigns[lvl.id] = rec;
+      } else {
+        delete sessionDesigns[lvl.id];
+        if (!saveData.designs || typeof saveData.designs !== "object") saveData.designs = {};
+        saveData.designs[lvl.id] = rec;
+      }
+    }
     if (!cheatedWin) {
       if (won && (!saveData.stars[lvl.id] || earnedStars > saveData.stars[lvl.id])) saveData.stars[lvl.id] = earnedStars;
       if (totalScore > saveData.bestScore) saveData.bestScore = totalScore;
@@ -2235,11 +2297,12 @@ body.wood3d .app-shell{visibility:hidden}body.wood3d #bgCanvas,body.wood3d #worl
       SFX.ensure();
       closeOverlays();
       if (!won) loadLevel(levelIdx, true);
-      else if (isLast) { totalScore = 0; streak = 0; loadLevel(0, true); }
+      else if (isLast) { totalScore = 0; streak = 0; clearAllDesigns(); loadLevel(0, true); }
       else loadLevel(levelIdx + 1, true);
     };
 
-    const showWinModal = () => {
+    let partyShown = false;
+    const openWinCard = () => {
       if (!orderWon) return;
       clearTimeout(winRevealTimer);
       const ov = document.getElementById("winOverlay");
@@ -2247,6 +2310,19 @@ body.wood3d .app-shell{visibility:hidden}body.wood3d #bgCanvas,body.wood3d #worl
       ov.classList.add("visible");
       knitSweater();
       if (isLast) { const sl = document.getElementById("sleigh"); sl.classList.remove("go"); void sl.offsetWidth; sl.classList.add("go"); }
+    };
+    const showWinModal = () => {
+      if (!orderWon) return;
+      clearTimeout(winRevealTimer);
+      if (isPartyOpen()) return;
+      const ov = document.getElementById("winOverlay");
+      if (ov.classList.contains("visible")) return;
+      if (isLast && !partyShown) {
+        partyShown = true;
+        openSweaterParty(openWinCard);
+        return;
+      }
+      openWinCard();
     };
     window._showWinModal = showWinModal;
     clearTimeout(winRevealTimer);
@@ -2333,6 +2409,7 @@ body.wood3d .app-shell{visibility:hidden}body.wood3d #bgCanvas,body.wood3d #worl
   updateQualityBtnUI();
 
   window.addEventListener("keydown", e => {
+    if (isPartyOpen()) return;
     if (e.altKey) return;
     if (e.key.toLowerCase() === "q" && !e.ctrlKey && !e.metaKey) { e.preventDefault(); toggleQuality(); return; }
     if (document.getElementById("startOverlay").classList.contains("visible") && e.key.toLowerCase() !== "m") return;
@@ -2460,29 +2537,29 @@ body.wood3d .app-shell{visibility:hidden}body.wood3d #bgCanvas,body.wood3d #worl
     k.fillRect(0, 0, T, T);
     if (show) paintStrokes(k, ART[levelIdx], 16, 16, T - 32, (T - 32) * .030);
     k.fillStyle = "#8f1f26"; k.textAlign = "center";
+    const drawBold = (txt, x, y, px) => {
+      k.font = 'bold ' + px + 'px "Mountains of Christmas", Georgia, serif';
+      k.strokeStyle = k.fillStyle; k.lineWidth = Math.max(1.5, px * .06); k.lineJoin = "round"; k.miterLimit = 2;
+      k.strokeText(txt, x, y); k.fillText(txt, x, y);
+    };
     if (wide) {
       if (!show) {
-        k.font = 'bold ' + Math.round(T * .105) + 'px "Mountains of Christmas", Georgia, serif';
-        k.fillText("Draw from memory", T / 2, T / 2);
+        drawBold("Draw from memory", T / 2, T / 2, Math.round(T * .12));
       } else if (!orderWon) {
         const secs = Math.max(1, Math.ceil((peekUntil - now) / 1000));
         k.fillStyle = "#1f5c43";
-        k.beginPath(); k.roundRect(12, 10, T * .44, T * .12, 12); k.fill();
+        k.beginPath(); k.roundRect(12, 10, T * .46, T * .125, 12); k.fill();
         k.fillStyle = "#fff8ea";
-        k.font = 'bold ' + Math.round(T * .068) + 'px "Mountains of Christmas", Georgia, serif';
-        k.fillText("MEMORIZE", 12 + T * .22, 10 + T * .082);
+        drawBold("MEMORIZE", 12 + T * .23, 10 + T * .086, Math.round(T * .076));
         k.fillStyle = "#8f1f26";
-        k.font = 'bold ' + Math.round(T * .105) + 'px "Mountains of Christmas", Georgia, serif';
-        k.fillText(secs + "s", T - 30, 32);
+        drawBold(secs + "s", T - 32, 33, Math.round(T * .115));
       }
     } else {
       if (!show) {
-        k.font = 'bold ' + Math.round(T * .15) + 'px "Mountains of Christmas", Georgia, serif';
-        k.fillText("Draw from", T / 2, T * .44);
-        k.fillText("memory", T / 2, T * .60);
+        drawBold("Draw from", T / 2, T * .43, Math.round(T * .16));
+        drawBold("memory", T / 2, T * .61, Math.round(T * .16));
       } else if (!orderWon) {
-        k.font = 'bold ' + Math.round(T * .18) + 'px "Mountains of Christmas", Georgia, serif';
-        k.fillText(Math.ceil((peekUntil - now) / 1000), T * .87, T * .19);
+        drawBold(Math.ceil((peekUntil - now) / 1000), T * .87, T * .19, Math.round(T * .19));
       }
     }
   }
@@ -2679,7 +2756,7 @@ body.wood3d .app-shell{visibility:hidden}body.wood3d #bgCanvas,body.wood3d #worl
   function updateTopHud(now = performance.now()) {
     const hud = document.getElementById("topHud");
     if (!hud) return;
-    const overlayOpen = !!document.querySelector(".overlay.visible,#intro");
+    const overlayOpen = !!document.querySelector(".overlay.visible,#intro,#partyOverlay");
     hud.hidden = overlayOpen || !playing;
     if (hud.hidden) return;
 
@@ -2995,7 +3072,7 @@ body.wood3d .app-shell{visibility:hidden}body.wood3d #bgCanvas,body.wood3d #worl
       if (devCheat || !playing || orderWon || levelIdx !== targetIdx) return;
       if (document.getElementById("startOverlay")?.classList.contains("visible")) return;
       if (document.getElementById("winOverlay")?.classList.contains("visible")) return;
-      if (document.getElementById("intro")) return;
+      if (document.getElementById("intro") || document.getElementById("partyOverlay")) return;
       e.preventDefault();
       startDevCheat();
     });
@@ -3016,6 +3093,240 @@ body.wood3d .app-shell{visibility:hidden}body.wood3d #bgCanvas,body.wood3d #worl
   resizeBg();
   loadLevel(0, false);
   requestAnimationFrame(frame);
+  /* ---- SWEATER PARTY FINALE (controller + 2D SVG fallback) ---- */
+  let partyEl = null, partyOnContinue = null, party2DTimer = 0;
+  const isPartyOpen = () => !!partyEl;
+  const PARTY_ROSTER = [
+    { id: "penguin", name: "Penguin", order: 1 },
+    { id: "frosty",  name: "Frosty",  order: 2 },
+    { id: "nanook",  name: "Nanook",  order: 3 },
+    { id: "comet",   name: "Comet",   order: 4 },
+    { id: "santa",   name: "Santa",   order: 5 },
+    { id: "pip",     name: "Pip",     best: true },
+    { id: "mittens", name: "Mittens", best: true }
+  ];
+
+  function makeSweaterCanvas(strokeList, size = 512) {
+    const cv = document.createElement("canvas");
+    cv.width = cv.height = size;
+    const k = cv.getContext("2d");
+    k.fillStyle = "#f5eee0";
+    k.fillRect(0, 0, size, size);
+    // Subtle cream knit V-stitch rows inset from the outer margin so clamped UVs stay clean
+    const margin = Math.round(size * 0.045);
+    k.save();
+    k.beginPath();
+    k.rect(margin, margin, size - margin * 2, size - margin * 2);
+    k.clip();
+    const cell = Math.max(12, Math.round(size / 22));
+    k.lineCap = "round";
+    for (let x = 0; x < size + cell; x += cell) {
+      for (let y = -cell; y < size + cell; y += cell) {
+        for (const d of [-1, 1]) {
+          k.strokeStyle = "rgba(130, 102, 68, 0.10)";
+          k.lineWidth = Math.max(2, cell * 0.22);
+          k.beginPath();
+          k.moveTo(x + cell * 0.5 + d * cell * 0.36, y + 1);
+          k.quadraticCurveTo(x + cell * 0.5 + d * cell * 0.18, y + cell * 0.5, x + cell * 0.5 + d * cell * 0.08, y + cell * 0.92);
+          k.stroke();
+          k.strokeStyle = "rgba(255, 252, 244, 0.34)";
+          k.lineWidth = Math.max(1, cell * 0.10);
+          k.beginPath();
+          k.moveTo(x + cell * 0.5 + d * cell * 0.36, y - 0.5);
+          k.quadraticCurveTo(x + cell * 0.5 + d * cell * 0.18, y + cell * 0.44, x + cell * 0.5 + d * cell * 0.08, y + cell * 0.86);
+          k.stroke();
+        }
+      }
+    }
+    k.restore();
+    // Player's own strokes, normalized & centered (never ART)
+    const valid = (Array.isArray(strokeList) ? strokeList : [])
+      .filter(s => s && COLORS[s.c] && Array.isArray(s.p) && s.p.length > 0);
+    if (valid.length) {
+      const pad = Math.round(size * 0.12);
+      const drawSize = size - pad * 2;
+      paintStrokes(k, normalize(valid), pad, pad, drawSize, Math.round(drawSize * 0.058));
+    }
+    return cv;
+  }
+
+  function buildPartyPayload() {
+    const eff = getEffectiveDesigns();
+    const entries = Object.entries(eff).map(([id, d]) => ({ ...d, orderId: d.orderId || Number(id) }));
+    const latest = entries.reduce((best, cur) =>
+      !best || (Number(cur.at) || 0) > (Number(best.at) || 0) || ((Number(cur.at) || 0) === (Number(best.at) || 0) && cur.orderId > best.orderId) ? cur : best, null);
+    const highest = entries.reduce((best, cur) =>
+      !best || (Number(cur.pct) || 0) > (Number(best.pct) || 0) || ((Number(cur.pct) || 0) === (Number(best.pct) || 0) && (Number(cur.at) || 0) > (Number(best.at) || 0)) ? cur : best, null);
+    const cache = new Map();
+    const getCanvas = rec => {
+      if (!rec) return makeSweaterCanvas([]);
+      if (!cache.has(rec)) cache.set(rec, makeSweaterCanvas(rec.strokes));
+      return cache.get(rec);
+    };
+    const canvases = {};
+    const info = {};
+    for (const r of PARTY_ROSTER) {
+      const rec = r.best ? (highest || latest) : (eff[r.order] || latest);
+      canvases[r.id] = getCanvas(rec);
+      info[r.id] = {
+        name: r.name,
+        orderId: rec?.orderId || null,
+        pct: typeof rec?.pct === "number" ? rec.pct : null,
+        sub: r.best
+          ? (rec ? `Best ${rec.pct}%` : "Sweater")
+          : (rec ? (rec.orderId === r.order ? `Order #${r.order}` : `Order #${rec.orderId}`) : "Sweater")
+      };
+    }
+    return { roster: PARTY_ROSTER, canvases, info };
+  }
+
+  function startParty2D(el, payload) {
+    el.classList.add("party-2d");
+    const svgLib = window._introSvgChars || { DEFS: "", pip: "", cat: "", pals: ["", "", "", "", ""] };
+    const oldStage = el.querySelector(".party-2d-stage");
+    if (oldStage) oldStage.remove();
+    const oldSnow = el.querySelector(".party-2d-snow");
+    if (oldSnow) oldSnow.remove();
+    clearInterval(party2DTimer);
+
+    const snowWrap = document.createElement("div");
+    snowWrap.className = "party-2d-snow";
+    snowWrap.setAttribute("aria-hidden", "true");
+    if (!still) {
+      for (let i = 0; i < 36; i++) {
+        const f = document.createElement("i");
+        const sz = 3 + (i % 4) * 1.5;
+        f.style.cssText = `left:${(i * 37) % 100}%;width:${sz}px;height:${sz}px;animation-delay:${-(i * 0.43 % 7).toFixed(2)}s;animation-duration:${(5.5 + (i % 5) * 0.9).toFixed(1)}s`;
+        snowWrap.appendChild(f);
+      }
+    }
+    el.appendChild(snowWrap);
+
+    const stage = document.createElement("div");
+    stage.className = "party-2d-stage";
+    const swPos = {
+      penguin: "left:28%;top:43%;width:44%;height:34%",
+      frosty:  "left:29%;top:46%;width:42%;height:32%",
+      nanook:  "left:25%;top:47%;width:50%;height:36%",
+      comet:   "left:28%;top:49%;width:44%;height:34%",
+      santa:   "left:23%;top:44%;width:54%;height:40%",
+      pip:     "left:27%;top:46%;width:46%;height:36%",
+      mittens: "left:28%;top:41%;width:44%;height:34%"
+    };
+    const charSvg = id => {
+      if (id === "pip") return `<svg viewBox="100 265 280 475" aria-hidden="true">${svgLib.DEFS}${svgLib.pip}</svg>`;
+      if (id === "mittens") return `<svg viewBox="-210 -130 430 245" aria-hidden="true">${svgLib.DEFS}${svgLib.cat}</svg>`;
+      const idx = { penguin: 0, frosty: 1, nanook: 2, comet: 3, santa: 4 }[id] ?? 0;
+      return `<svg viewBox="100 75 200 300" aria-hidden="true">${svgLib.DEFS}${svgLib.pals[idx]}</svg>`;
+    };
+    const cards = payload.roster.map(r => {
+      const card = document.createElement("div");
+      card.className = "party-2d-card";
+      const av = document.createElement("div");
+      av.className = "party-2d-avatar";
+      av.innerHTML = charSvg(r.id);
+      const sw = document.createElement("img");
+      sw.className = "party-2d-sw";
+      sw.alt = `${r.name}'s sweater`;
+      sw.style.cssText = swPos[r.id] || swPos.penguin;
+      try { sw.src = payload.canvases[r.id].toDataURL(); } catch {}
+      av.appendChild(sw);
+      const tag = document.createElement("div");
+      tag.className = "party-2d-tag";
+      tag.innerHTML = `${r.name}<small>${payload.info[r.id]?.sub || ""}</small>`;
+      card.append(av, tag);
+      stage.appendChild(card);
+      return card;
+    });
+    const actions = el.querySelector(".party-actions");
+    el.insertBefore(stage, actions);
+
+    const revealAll = () => cards.forEach(c => { c.classList.add("in"); if (!still) c.classList.add("cheer"); });
+    if (still) { revealAll(); return; }
+    let idx = 0;
+    const step = () => {
+      if (!partyEl) { clearInterval(party2DTimer); return; }
+      if (idx < cards.length) {
+        cards[idx].classList.add("in");
+        SFX.tone(440 + idx * 65, 0.14, "triangle", 0.08);
+        idx++;
+      } else {
+        clearInterval(party2DTimer);
+        cards.forEach(c => c.classList.add("cheer"));
+      }
+    };
+    step();
+    party2DTimer = setInterval(step, 550);
+  }
+
+  function partyOthers() {
+    return [...document.body.children].filter(n => n !== partyEl && n.tagName !== "SCRIPT");
+  }
+
+  function closeSweaterParty(runContinue) {
+    if (!partyEl) return;
+    clearInterval(party2DTimer);
+    window._sweaterParty3d?.close?.();
+    const cb = partyOnContinue;
+    partyOnContinue = null;
+    partyOthers().forEach(n => { n.inert = false; });
+    document.body.classList.remove("party-open");
+    partyEl.remove();
+    partyEl = null;
+    updateTopHud();
+    if (runContinue && cb) cb();
+  }
+
+  function openSweaterParty(onContinue) {
+    if (partyEl) return;
+    partyOnContinue = onContinue;
+    const payload = buildPartyPayload();
+    const el = document.createElement("div");
+    el.id = "partyOverlay";
+    el.setAttribute("role", "dialog");
+    el.setAttribute("aria-modal", "true");
+    el.setAttribute("aria-label", "Sweater party celebration");
+    el.innerHTML = `<div class="party-head"><div class="party-badge">Shift Complete!</div><h2 class="party-title">Sweater Party!</h2></div><div class="party-labels"></div><div class="party-actions"><button type="button" class="party-watch">Watch again</button><button type="button" class="party-continue">Continue</button></div>`;
+    partyEl = el;
+    document.body.classList.add("party-open");
+    const hud = document.getElementById("topHud");
+    if (hud) hud.hidden = true;
+    partyOthers().forEach(n => { n.inert = true; });
+    document.body.appendChild(el);
+
+    const used3d = !!window._sweaterParty3d?.open?.(el, payload, {
+      reduced: () => still,
+      chime: idx => SFX.tone(440 + idx * 55, 0.14, "triangle", 0.08),
+      cheer: () => [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => SFX.tone(f, 0.45, "triangle", 0.08, i * 0.07))
+    });
+    if (!used3d) startParty2D(el, payload);
+
+    el.querySelector(".party-watch").onclick = () => {
+      SFX.ensure();
+      if (used3d) window._sweaterParty3d?.replay?.();
+      else startParty2D(el, payload);
+    };
+    const contBtn = el.querySelector(".party-continue");
+    contBtn.onclick = () => { SFX.ensure(); closeSweaterParty(true); };
+    contBtn.focus();
+  }
+
+  ["keydown", "keyup"].forEach(k => window.addEventListener(k, e => {
+    if (!partyEl) return;
+    const onBtn = e.target && partyEl.contains(e.target) && e.target.tagName === "BUTTON";
+    if (k === "keydown" && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const key = e.key.toLowerCase();
+      if (key === "m") { e.preventDefault(); e.stopImmediatePropagation(); toggleMute(); return; }
+      if (key === "escape") { e.preventDefault(); e.stopImmediatePropagation(); closeSweaterParty(true); return; }
+      if (onBtn && (e.key === "Enter" || e.code === "Space")) return;
+      if (e.key === "Tab") return;
+      e.preventDefault();
+    } else if (k === "keyup" && (e.key === "Tab" || (onBtn && (e.key === "Enter" || e.code === "Space")))) {
+      return;
+    }
+    e.stopImmediatePropagation();
+  }, true));
+
   /* ---- STORY INTRO ---- */
   (() => {
     const KEY = "knitmasIntroSeen", R = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -3054,6 +3365,7 @@ body.wood3d .app-shell{visibility:hidden}body.wood3d #bgCanvas,body.wood3d #worl
       4: C(200,295,85,"#b32c35") + C(200,190,55,"url(#iv_skin)") + P("M145 195q-5 110 55 100q60 10 55 -100q-55 55 -110 0Z","#fff","#e6d5b8") + P("M145 160Q190 60 270 140L255 162Z","#b32c35") + Q(140,148,120,24,"#fff",12) + C(272,142,15,"#fff") + eyes(200,192,18) + C(200,210,9,"#eba09b")
     }[n]);
     const names = ["Pip's penguin pal","Frosty","Nanook","Comet","Santa"];
+    window._introSvgChars = { DEFS, pip: ART2.pip, cat: ART2.cat, pals: [0, 1, 2, 3, 4].map(pal) };
     const guests = Q(-2000,-2000,4400,4400,"url(#iv_sky)",0) + P("M-2000 335H0Q200 300 400 335H2400V2400H-2000Z","url(#iv_snow)","none") + names.map((n, i) => G("g"+i, pal(i) + T(200,385,26,n,"#342117"))).join("");
     const tree = P("M200 105L150 195H175L140 255H260L225 195H250Z","url(#iv_green)","url(#iv_gold)",5) + Q(188,255,24,28,"#6b4122",2);
     const ask = Q(-2000,-2000,4400,4400,"url(#iv_sky)",0) + C(200,190,190,"url(#iv_glow)") + shadow(200,318,110) + Q(100,70,200,240,"url(#iv_page)",14,'stroke="url(#iv_red)" stroke-width="7"') + G("motif", tree) +
@@ -3135,35 +3447,12 @@ body.wood3d .app-shell{visibility:hidden}body.wood3d #bgCanvas,body.wood3d #worl
     function draw(dt) {
       const i = starts.filter(s => t >= s).length - 1;
       if (i !== cur) {
-        if (!(i === 2 && cur === 1)) { $("scene").innerHTML = scenes[i]; if (i === 1 || i === 2 || i === 4) act = actors(); }
         cur = i; el.querySelector("p").textContent = caps[i];
         el.querySelector(".actions").hidden = true;
         el.querySelector(".go").hidden = true;
         el.querySelector(".story-btn").hidden = true;
       }
-      el.dataset.t = t; const u = t - starts[i], m = R ? 0 : 1;
-      [1,2,3].forEach(n => set("s"+n, `translate(${m*Math.sin(t*.8+n)*n*2.5} ${m*t*n*9%400})`));
-      if (i === 0) { const p = ease(u/4.5), z = 1 + m*p*.65; set("cam", `translate(200 ${261-m*p*35}) scale(${z}) translate(-200 -261)`); }
-      if (i === 1 || i === 2) {
-        const jump = i === 2 ? ease((t-10.5)/1.1) : 0, k = i === 2 ? ease((t-11.4)/2.6) : 0;
-        act.awake(i === 2 && t > 9.6);
-        set("cat", `translate(${325-130*jump} ${235+40*jump-m*Math.sin(jump*Math.PI)*105})`);
-        set("book", `translate(140 ${250+24*(1-ease(u/1.8))*m*(i === 1)})`); op("glow", i === 1 ? .72+.22*Math.sin(t*2.2)*m : 1-k*2.5);
-        set("pip", `translate(0 ${m*Math.sin(t*2.2)*-3.5})`);
-        act.a.faces.forEach((f, n) => f.style.display = n === (i === 1 ? 2 : t > 10.6 ? 1 : 0) ? "" : "none");
-        op("cold", k*.9); op("fire", 1-k);
-        if (k) $("fly").innerHTML = Array.from({ length: 12 }, (_, n) => {
-          const p = R ? .5 : ease(k*1.25-n*.03), x = 195+(n%2?1:-1)*(1-p)*Math.sin(p*5+n)*120+p*15, y = 275-p*240+Math.sin(n*3)*p*18;
-          return Q(x,y,22,28,"url(#iv_page)",2,`opacity="${1-p*p}" transform="rotate(${p*360+n*30} ${x+11} ${y+14})"`) +
-            (n < 6 ? C(195+Math.cos(n)*k*(R?120:400), 290+Math.sin(n*2)*55-m*Math.abs(Math.sin(k*6))*70*(1-k), 16, ["url(#iv_red)","url(#iv_green)","url(#iv_gold)"][n%3], 'stroke="#f4ead5" stroke-width="3" stroke-dasharray="6 5"') : "");
-        }).join("");
-      }
-      if (i === 3) names.forEach((_, n) => { const on = Math.min(4,u/1.05|0) === n; $("g"+n).style.display = on ? "" : "none"; if (on) set("g"+n, `translate(${m*Math.sin(t*7)*2.5} 0)`); });
-      if (i === 4) { const k = ease((u-2.6)/1.6); op("motif", u < 2.6 ? ease(u*1.5) : 1-k); op("melt", k ? 1-k*.6 : 0); set("melt", `translate(0 ${m*k*70})`); set("pip2", `translate(${m*ease(u-1.5)*30} 0)`); $("count").querySelector("text").textContent = Math.max(1,5-(u|0)); }
-      if (i === 5) { $("yarn").style.strokeDashoffset = R ? 0 : 100-ease(u/1.8)*100; op("title", ease((u-1.4)/1.2)); op("loomglow", ease(u/1.5)); }
-      const cut = starts.slice(1).find(s => s !== starts[2] && Math.abs(t-s) < .35);
-      set("wipe", `translate(${cut && !R ? (t-cut)*4800 : 4000} 0)`);
-      $("fade").setAttribute("opacity", cut && R ? 1-Math.abs(t-cut)/.35 : 0);
+      el.dataset.t = t;
       const b = t/.48 | 0;
       if (b !== beat) {
         beat = b;
@@ -3193,13 +3482,8 @@ body.wood3d .app-shell{visibility:hidden}body.wood3d #bgCanvas,body.wood3d #worl
       raf = requestAnimationFrame(tick);
     }
     const unlockAudio = () => { if (ac && ac.state === "suspended") ac.resume().catch(() => {}); };
-    function coverTick(now) {
+    function coverTick() {
       if (!el || el.dataset.cover !== "1") return;
-      if (!el.querySelector(".st canvas")) {
-        const m = R ? 0 : 1, tt = now / 1000;
-        [1,2,3].forEach(n => set("s"+n, `translate(${m*Math.sin(tt*.8+n)*n*2.5} ${m*tt*n*9%400})`));
-      }
-      raf = requestAnimationFrame(coverTick);
     }
     async function play() {
       if (!el) return;
@@ -3258,7 +3542,7 @@ body.wood3d .app-shell{visibility:hidden}body.wood3d #bgCanvas,body.wood3d #worl
       const cover = !now;
       el = document.createElement("div"); el.id = "intro"; el.setAttribute("role","dialog"); el.setAttribute("aria-label","Story intro");
       if (cover) { el.dataset.cover = "1"; el.dataset.t = String(DURATION); }
-      el.innerHTML = `<div class="story-tools"><button type="button" class="story-ctrl story-mute" title="Mute / Unmute Sound (M)" aria-label="Sound"></button><button type="button" class="story-ctrl story-cc" title="Toggle Captions (C)" aria-label="Captions">CC</button></div><button type="button" class="skip">Skip story</button><div class="st"><svg viewBox="0 0 400 400">${DEFS}<g id="i_scene">${cover ? finale : outside}</g><g style="pointer-events:none">${snow}<g id="i_wipe" transform="translate(4000 0)">${Q(-800,-2000,2000,4400,"#8f1f26",0)}${P("M-45 0l20 40l-20 40l20 40l-20 40l20 40l-20 40l20 40l-20 40l20 40l-20 40M445 0l-20 40l20 40l-20 40l20 40l-20 40l20 40l-20 40l20 40l-20 40l20 40","none","#f4ead5",5)}${P("M-60 200q130 -90 260 0t260 0","none","#df9e24",8,'stroke-dasharray="24 14"')}</g>${Q(-2000,-2000,4400,4400,"#121c33",0,'id="i_fade" opacity="0"')}</g></svg><button type="button" class="tap" hidden>Tap to open the storybook</button><div class="actions"><button type="button" class="go">Start Knitting!</button><button type="button" class="story-btn">See Story</button></div></div><p aria-live="polite"></p><div class="bar"><i></i></div>`;
+      el.innerHTML = `<div class="story-tools"><button type="button" class="story-ctrl story-mute" title="Mute / Unmute Sound (M)" aria-label="Sound"></button><button type="button" class="story-ctrl story-cc" title="Toggle Captions (C)" aria-label="Captions">CC</button></div><button type="button" class="skip">Skip story</button><div class="st"><button type="button" class="tap" hidden>Tap to open the storybook</button><div class="actions"><button type="button" class="go">Start Knitting!</button><button type="button" class="story-btn">See Story</button></div></div><p aria-live="polite"></p><div class="bar"><i></i></div>`;
       $ = id => el.querySelector("#i_"+id);
       others().forEach(n => n.inert = true); document.body.append(el);
       window._syncStoryMute = syncStoryControls;
@@ -3272,10 +3556,7 @@ body.wood3d .app-shell{visibility:hidden}body.wood3d #bgCanvas,body.wood3d #worl
         t = DURATION; cur = 5;
         el.querySelector(".skip").hidden = true;
         el.querySelector(".bar").hidden = true;
-        $("yarn").style.strokeDashoffset = 0;
-        op("title", 1); op("loomglow", 1);
         el.querySelector(".go").focus();
-        raf = requestAnimationFrame(coverTick);
       }
     }
     window.addEventListener("pointerdown", unlockAudio, true);
@@ -3318,13 +3599,7 @@ const s=$('elfSvg'), part=(id,d,c,w)=>p(d,'none',c,w,`id="${id}" opacity=".2"`);
 s.innerHTML=`<g class="breathe"><g id="elfArmL">${arm(1)}</g><g id="elfArmR">${arm(-1)}</g>${body()}${part('swTrimR','M70 111Q90 122 110 111','#d8444c',7)+part('swStripeG','M56 128Q90 134 124 128','#6fd08f',7)+part('swStarY','M90 131l3 7h8l-6 4 2 7-7-4-7 4 2-7-6-4h8z','#ffd76a',3)+part('swZigB','M50 152l13-7 13 7 14-7 14 7 13-7 13 7','#7cc0f0',4)+part('swCuffP','M50 163Q90 173 130 163','#f08ab0',6)+part('swBeltC','M55 140h16M109 140h16','#e0b07a',5)}${head(`<g id="elfFaceFocused"><g class="blinky">${eyes(10)}</g>${mouth.f}</g><g id="elfFaceWorried" style="display:none">${eyes(11)}${mouth.w}${p('M66 54l18 5M114 54l-18 5','none','#7c360f',3)}</g><g id="elfFaceCheer" style="display:none">${p('M67 72q9-13 18 0M95 72q9-13 18 0','none','#3a1e0e',4)}${mouth.c}</g>`)}</g>`;
 document.querySelector('.elf-title').textContent='Pip’s corner';
 $('catPeeker').querySelectorAll('[fill="#df823c"]').forEach(n=>n.setAttribute('fill','#d6772f'));
-/* workshop backdrop */
-const rnd=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
-const R=(x,y,w,h,c,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"/>`;
-const yarn=(x,y,r,c)=>el(c,[x,y,r,r])+p(`M${x-r} ${y}q${r} ${-r} ${2*r} 0M${x-r*.8} ${y+r*.5}q${r} ${-r} ${r*1.7} 0M${x-r*.6} ${y-r*.6}q${r} 0 ${r*1.4} ${r}`,'none','#fff6',3)+p(`M${x} ${y+r}q50 20 90 -2t80 4`,'none',c,4);
-const win=x=>`<g>${R(x-12,128,244,264,'#d9bd8c',20)+R(x,140,220,240,'#1c3260',8)}<svg x="${x}" y="140" width="220" height="240">${el('#fff0c2',[160,50,28,28])+el('#eaf2ff',[50,252,160,50])+p('M40 225l28-70 28 70zM150 230l30-90 30 90z','#173f2c')}<g class="fall">${rnd(70,i=>el('#fffc',[i*67%220,i*53%200,2,2])+el('#fffc',[i*67%220,i*53%200+200,2,2]))}</g></svg>${R(x+106,140,8,240,'#d9bd8c')+R(x,256,220,8,'#d9bd8c')+R(x-24,384,268,18,'#8c5a32',8)}</g>`;
-const tree=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})">${R(-10,-20,20,30,'#5a3418')+p('M0-230L55-150H30L80-80H50L100-15H-100L-50-80H-80L-30-150H-55Z','#24633d','#123a22',4)+rnd(9,i=>`<circle class="tw" style="animation-delay:${i*.2}s" cx="${(i*47%110)-55}" cy="${-40-i*17}" r="6" fill="${['#ffd76a','#d8444c','#7cc0f0'][i%3]}"/>`)+p('M0-250l7 15h16l-13 10 5 17-15-10-15 10 5-17-13-10h16z','#ffd76a')}</g>`;
-document.body.insertAdjacentHTML('afterbegin',`<svg id="world" viewBox="0 0 1440 900" preserveAspectRatio="${matchMedia('(min-width:1000px), (min-width:600px) and (pointer:fine)').matches?'xMidYMid meet':'xMidYMid slice'}" aria-hidden="true"><defs><radialGradient id="wg" gradientUnits="userSpaceOnUse" cx="720" cy="450" r="1000"><stop stop-color="#8d5a38"/><stop offset="1" stop-color="#3c2212"/></radialGradient></defs>${R(-3000,-3000,7440,6900,'url(#wg)')+rnd(75,i=>R(i*100-3000,-3000,4,6900,'#2b160a44'))+R(-3000,760,7440,3140,'#492716')+R(1140,-3000,240,3000,'#7e242a')+win(70)+R(1140,0,240,760,'#7e242a')+rnd(20,i=>R(1140,i*36,240,3,'#f4ead528')+rnd(4,j=>R(1140+j*68+(i%2)*34,i*36,3,36,'#f4ead528')))+R(1115,500,290,32,'#6b4020',8)+p('M1180 760V640q80-110 160 0v120z','#2a140a')+`<g class="fl">${p('M1205 750q-5-70 35-90q0 40 25 30q-5-50 30-70q40 80 15 130z','#e8761f')+p('M1235 750q0-45 30-60q30 30 15 60z','#ffd76a')}</g>`+R(0,760,1440,140,'#492716')+el('#872d34',[720,830,520,58])+p('M250 830a470 42 0 1 0 940 0a470 42 0 1 0-940 0','none','#fdf4e6',4,'stroke-dasharray="18 14"')+tree(360,780,1.3)+yarn(90,820,42,'#b32c35')+yarn(180,850,30,'#3b7db3')+yarn(1090,815,38,'#245f3c')+yarn(1190,850,32,'#df9e24')+p('M1290 860l90-150M1380 860l-90-150','none','#e8d3a8',9)+p('M0 20q180 90 360 0t360 0t360 0t360 0','none','#255c3a',22)+rnd(36,i=>`<circle class="tw" style="animation-delay:${i%5*.3}s" cx="${i*40+20}" cy="${20+Math.abs(Math.sin((i*40+20)/360*Math.PI))*46}" r="7" fill="${['#ffd76a','#ff6b6b','#8fd0ff'][i%3]}"/>`)}</svg>`);
+/* 2D workshop backdrop removed (3D only) */
 /* start screen and win confetti */
 const start=$('startOverlay'),desc=start.querySelector('.modal-desc');
 desc.insertAdjacentHTML('beforebegin',svg('f').replace('<svg','<svg class="pip"')+`<div class="steps"><div><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12M12 9a3 3 0 100 6 3 3 0 000-6"/></svg>Look</div><div><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l4-1L19 8l-3-3L4 17l-1 4"/></svg>Draw</div><div><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20L19 5M16 3l5 5M4 20q8 3 8-6"/></svg>Sew</div></div>`);
@@ -3353,7 +3628,12 @@ const $=i=>document.getElementById(i), pad=$("loomCanvas"), motionQ=matchMedia("
 let still=motionQ.matches;
 const shTime={value:0}, shStill={value:still?1:0};
 motionQ.addEventListener?.("change",e=>{still=e.matches;shStill.value=still?1:0});
-let gl; try{gl=new THREE.WebGLRenderer({antialias:true})}catch{}
+let gl; try{gl=new THREE.WebGLRenderer({antialias:true})}catch(e){
+  const msg=document.createElement("div");
+  msg.style.cssText="position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:24px;background:#121c33;color:#f4ead5;font:700 20px/1.5 Nunito,system-ui,sans-serif;text-align:center";
+  msg.textContent="3D WebGL is required to play Knitmas Rush. Please enable hardware acceleration or use a WebGL-capable browser.";
+  document.body.append(msg);
+}
 if(gl){
 let lowQuality=$("qualityBtn")?.getAttribute("aria-pressed")==="true";
 const qualDpr=low=>low?Math.min(1,Math.max(.75,devicePixelRatio*.6)):Math.min(devicePixelRatio,2);
@@ -5137,8 +5417,8 @@ function updateLiveSewing(dt,t){
 
 const buttons=[];
 const rr=(k,x,y,w,h,r)=>{k.beginPath();k.roundRect(x,y,w,h,r)};
-const text=(k,s,x,y,px,c="#3a2012",max,font=`bold ${px}px "Mountains of Christmas",Nunito,Georgia,serif`)=>{k.fillStyle=c;k.textAlign="center";k.textBaseline="middle";k.font=font;k.fillText(s,x,y,max)};
-const titleText=(k,s,x,y,px,c="#8f1f26",max)=>text(k,s,x,y,px,c,max,`bold ${px}px "Mountains of Christmas",Georgia,serif`);
+const text=(k,s,x,y,px,c="#3a2012",max,font=`bold ${px}px "Mountains of Christmas",Nunito,Georgia,serif`,bold=.06)=>{k.save();k.fillStyle=c;k.textAlign="center";k.textBaseline="middle";k.font=font;if(bold>0){k.strokeStyle=c;k.lineWidth=Math.max(1.2,px*bold);k.lineJoin="round";k.miterLimit=2;k.strokeText(s,x,y,max)}k.fillText(s,x,y,max);k.restore()};
+const titleText=(k,s,x,y,px,c="#8f1f26",max)=>text(k,s,x,y,px,c,max,`bold ${px}px "Mountains of Christmas",Georgia,serif`,.055);
 function drawBtnIcon(k,type,x,y,r,col){
   k.save();k.translate(x,y);k.strokeStyle=col;k.fillStyle=col;k.lineWidth=Math.max(2.5,r*.2);k.lineCap="round";k.lineJoin="round";
   if(type==="undo"){
@@ -5207,11 +5487,11 @@ function block(run,w,h,parent=scene,round=false,cast=true){
       const fg=!on?"#d4c2ae":lit?"#ffffff":bg?"#fff9ee":"#fff8ea";
       if(iconType&&s){
         drawBtnIcon(k,iconType,W*.21,H/2,Math.min(H*.27,26),fg);
-        text(k,s,W*.62,H/2,Math.min(H*.42,46),fg,W*.66);
+        text(k,s,W*.62,H/2,Math.min(H*.48,56),fg,W*.64);
       }else if(iconType){
         drawBtnIcon(k,iconType,W/2,H/2,Math.min(H*.32,34),fg);
       }else{
-        text(k,s,W/2,H/2,Math.min(H*.46,50),fg,W*.82);
+        text(k,s,W/2,H/2,round?Math.min(H*.48,60):Math.min(H*.56,70),fg,W*.86);
       }
     },s||(iconType||"Button"),on,lit,(k,W,H)=>{
       if(bg){
@@ -5259,7 +5539,7 @@ function syncFallingSnow(dt,t){
   fallingSnowInst.instanceMatrix.needsUpdate=true;
 }
 syncFallingSnow(0,0);
-const logoFace=face(6.0,1.4,logo,.36,160,true);logoFace.paint("logo",(k,W,H)=>titleText(k,"Knitmas Rush",W/2,H/2,92,"#ffe8ad",W*.94));
+const logoFace=face(6.0,1.4,logo,.36,160,true);logoFace.paint("logo",(k,W,H)=>titleText(k,"Knitmas Rush",W/2,H/2,108,"#ffe8ad",W*.94));
 const design=$("targetCanvas"); let swTex,swW;
 add(rbox(3.85,3.85,.15),woolM("#caa06d"),0,.65,.2,board).castShadow=false;
 const swMat=new THREE.MeshBasicMaterial({transparent:true,toneMapped:false});
@@ -5299,10 +5579,10 @@ function syncBalls(){
       const fnt=px=>`700 ${px}px "Mountains of Christmas",Georgia,serif`;
       const words=label.split(" ");
       if(words.length>1&&label.length>9){
-        text(k,words[0],W*.64,H*.34,Math.min(H*.34,46),col,W*.56,fnt(Math.min(H*.34,46)));
-        text(k,words.slice(1).join(" "),W*.64,H*.68,Math.min(H*.34,46),col,W*.56,fnt(Math.min(H*.34,46)));
+        text(k,words[0],W*.64,H*.32,Math.min(H*.40,56),col,W*.60,fnt(Math.min(H*.40,56)));
+        text(k,words.slice(1).join(" "),W*.64,H*.68,Math.min(H*.40,56),col,W*.60,fnt(Math.min(H*.40,56)));
       }else{
-        text(k,label,W*.64,H/2,Math.min(H*.40,52),col,W*.56,fnt(Math.min(H*.40,52)));
+        text(k,label,W*.64,H/2,Math.min(H*.48,64),col,W*.60,fnt(Math.min(H*.48,64)));
       }
     },label,true,on,(k,W,H)=>{
       if(on){
@@ -5323,32 +5603,32 @@ function syncPanels(){
   const t=i=>$(i).textContent.trim(), cozy=$("modeCozyBtn").classList.contains("active"), info=["orderNum","orderTitle","scoreVal","bestVal","streakBadge"].map(t);
   const phaseKey=state.won?"won":state.rejected?"lost":state.show?("mem"+state.peekLeft):"draw";
   board.face.paint(info.join()+cozy+phaseKey,(k,W,H)=>{
-    text(k,info[0],W/2,46,36,"#5a3318",W*.9);
-    titleText(k,info[1],W/2,102,56,"#8f1f26",W*.9);
-    const pillY=166;
-    rr(k,W*.12,pillY-26,W*.76,52,26);
+    text(k,info[0],W/2,46,46,"#5a3318",W*.92);
+    titleText(k,info[1],W/2,114,64,"#8f1f26",W*.92);
+    const pillY=192;
+    rr(k,W*.09,pillY-31,W*.82,62,31);
     k.fillStyle=state.show?"#1f5c43":(state.won?"#246b47":"#8f1f26");k.fill();
-    text(k,state.show?`Memorize · ${state.peekLeft}s`:(state.won?"Order Complete!":"Draw from memory"),W/2,pillY,32,"#fff8ea",W*.7);
-    text(k,`Score: ${info[2]}   Best: ${info[3]}`,W/2,H-110,36,"#3a2012",W*.9);
-    text(k,info[4],W/2,H-56,34,"#1f5c43",W*.9);
+    text(k,state.show?`Memorize · ${state.peekLeft}s`:(state.won?"Order Complete!":"Draw from memory"),W/2,pillY,42,"#fff8ea",W*.76);
+    text(k,`Score: ${info[2]}   Best: ${info[3]}`,W/2,H-140,46,"#3a2012",W*.92);
+    text(k,info[4],W/2,H-72,44,"#1f5c43",W*.92);
   });
   const svg=$("elfSvg"),sk=svg.innerHTML;
   if(sk!==elfKey){elfKey=sk;const c=svg.cloneNode(true);c.setAttribute("xmlns","http://www.w3.org/2000/svg");c.setAttribute("width",400);c.setAttribute("height",440);elf.src="data:image/svg+xml,"+encodeURIComponent(new XMLSerializer().serializeToString(c))}
   const say=t("elfBubble"), row=[...$("clothesline").children].map(d=>d.textContent.trim());
   pipB.face.paint(say+row+elfLoadedVer,(k,W,H)=>{
-    titleText(k,"Pip’s Corner",W/2,54,54,"#8f1f26");
+    titleText(k,"Pip’s Corner",W/2,48,64,"#8f1f26");
     if(elf.complete&&elf.naturalWidth)k.drawImage(elf,W/2-210,88,420,462);
     // Speech bubble
     rr(k,34,572,W-68,200,26);k.fillStyle="#fffaf0";k.fill();
     k.strokeStyle="#c49a6c";k.lineWidth=4;k.stroke();
     k.beginPath();k.moveTo(W/2-18,572);k.lineTo(W/2,548);k.lineTo(W/2+18,572);k.closePath();k.fill();k.stroke();
-    const lines=[""];for(const w of say.split(" ")){if((lines.at(-1)+w).length>24)lines.push("");lines[lines.length-1]+=w+" "}
-    const shown=lines.slice(0,3), startY=672-(shown.length-1)*24;
-    shown.forEach((l,i)=>text(k,l.trim(),W/2,startY+i*48,36,"#3a2012",W*.84));
-    text(k,"Finished Sweaters",W/2,836,34,"#5a3318");
+    const lines=[""];for(const w of say.split(" ")){if((lines.at(-1)+w).length>21)lines.push("");lines[lines.length-1]+=w+" "}
+    const shown=lines.slice(0,3), startY=672-(shown.length-1)*28;
+    shown.forEach((l,i)=>text(k,l.trim(),W/2,startY+i*56,44,"#3a2012",W*.86));
+    text(k,"Finished Sweaters",W/2,828,46,"#5a3318");
     row.forEach((s,i)=>{const x=W/2+(i-2)*116,done=s!=="·";k.fillStyle=done?["#c83737","#2f7d4d","#3b7db3","#df9e24","#9c2a2e"][i]:"#bdb7a6";
       k.beginPath();[[-20,0],[-44,30],[-28,44],[-24,35],[-24,88],[24,88],[24,35],[28,44],[44,30],[20,0],[0,14]].forEach(([a,b])=>k.lineTo(x+a,878+b));k.fill();
-      text(k,s,x,1006,28,done?"#1f5c43":"#7a6b5b",106)});
+      text(k,s,x,1012,38,done?"#1f5c43":"#7a6b5b",106)});
   });
   main.text("Sew Order!",!$("sewBtn").disabled,false,$("sewBtn").disabled?"#8d5a58":"#b0202c");
   const left=$("hintBtn").dataset.left??5;
@@ -5827,47 +6107,15 @@ function preloadStoryModels(onProgress){
 }
 window._story3d={preload:preloadStoryModels,cache:storyGLBCache};
 
-// ---- Story intro in 3D. Timing, captions, sound and buttons stay with the intro script. ----
-let IG;
-function buildIntro(box){
-  const isMob=innerWidth<768||matchMedia("(pointer:coarse)").matches;
-  const dpr=lowQuality?1:(isMob?Math.min(devicePixelRatio||1,1.5):Math.min(devicePixelRatio||1,2));
-  const r=new THREE.WebGLRenderer({antialias:!lowQuality,powerPreference:"high-performance"});
-  r.setPixelRatio(dpr);
-  r.shadowMap.enabled=true;
-  r.shadowMap.type=THREE.PCFSoftShadowMap;
-  r.toneMapping=THREE.ACESFilmicToneMapping;
-  r.toneMappingExposure=1.06;
-  const cv=r.domElement;
-  cv.style.cssText="position:absolute;inset:0;width:100%;height:100%";
-  box.prepend(cv);
-  box.querySelector("svg").style.visibility="hidden";
-
-  const sc=new THREE.Scene();
-  const c=new THREE.PerspectiveCamera(34,1,.1,120);
-  const iPmrem=new THREE.PMREMGenerator(r), iEnvRT=iPmrem.fromScene(new RoomEnvironment(),.05);
-  sc.environment=iEnvRT.texture; sc.environmentIntensity=.26; iPmrem.dispose();
-
-  const key=new THREE.DirectionalLight("#ffe8c8",2.1);
-  key.position.set(-4.5,7.5,7.5);
-  key.castShadow=true;
-  const shSz=lowQuality?512:(isMob?1024:1536);
-  key.shadow.mapSize.set(shSz,shSz);
-  key.shadow.bias=-.0003; key.shadow.normalBias=.025;
-  Object.assign(key.shadow.camera,{left:-8.5,right:8.5,top:7.5,bottom:-6.5,near:1,far:30});
-  const amb=new THREE.HemisphereLight("#c6dcff","#442818",1.05);
-  const glow=new THREE.PointLight("#ffb156",22,16,1.5);
-  const moonRim=new THREE.DirectionalLight("#8fb8ff",0);
-  moonRim.position.set(6,5,-4);
-  sc.add(key,amb,glow,moonRim);
-
-  // Story-local asset tracking for clean disposal
-  const ownGeos=[], ownMats=[], ownTexs=[];
+// ---- Shared procedural character factory (used independently by both intro and sweater party finale) ----
+function createCharacterFactory(){
+  // Factory-local asset tracking so intro and finale dispose only their own resources
+  const ownGeos=[], ownMats=[], ownTexs=[], ownTexSet=new Set();
   const trackG=g=>{ownGeos.push(g);return g};
   const trackM=m=>{ownMats.push(m);return m};
-  const trackT=t=>{ownTexs.push(t);return t};
+  const trackT=t=>{if(t&&!ownTexSet.has(t)){ownTexSet.add(t);ownTexs.push(t);}return t};
   const at=(x,y,z,p)=>{const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g};
-  const mesh=(g,m,x=0,y=0,z=0,p=sc,cast=true,recv=true)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=recv;p.add(o);return o};
+  const mesh=(g,m,x=0,y=0,z=0,p=null,cast=true,recv=true)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=recv;if(p)p.add(o);return o};
 
   // Smooth procedural geometry helpers (rounded animated-film silhouettes)
   function smoothLathe(pts,radSegs=26,splineSegs=20){
@@ -6005,7 +6253,7 @@ function buildIntro(box){
     return applySoftWrap(pMat("#ffffff",{map,roughness:.6,sheen:.55,sheenRoughness:.55,sheenColor:blush,clearcoat:.05,clearcoatRoughness:.5}),.18);
   };
 
-  // Shared story materials (consistent palette across every scene!)
+  // Shared character materials (consistent palette across intro & finale)
   const M={
     pipSkin:skinMat("#f3c39e","#ef857d"),
     santaSkin:skinMat("#f2bfa0","#e87872"),
@@ -6052,6 +6300,67 @@ function buildIntro(box){
     parchment:sMat("#f8eed8",{roughness:.88,side:THREE.DoubleSide}),
     bookCover:sMat("#7a1f26",{roughness:.65})
   };
+
+  // Sweater shell with planar front (or side for Mittens) UVs and plain cream knit back
+  function buildSweaterShell({points,parent,yOffset=0,zOffset=0,rotX=0,frontAxis="+z",projBox,designTex,radSegs=48,splineSegs=24}){
+    const curve=new THREE.SplineCurve(points.map(([rx,ry])=>new THREE.Vector2(Math.max(.001,rx),ry)));
+    const phiStart=frontAxis==="-x"?Math.PI/2:(frontAxis==="+x"?-Math.PI/2:Math.PI);
+    const src=new THREE.LatheGeometry(curve.getPoints(splineSegs),radSegs,phiStart,Math.PI*2);
+    src.computeVertexNormals();
+    const pos=src.attributes.position, nrm=src.attributes.normal, uv0=src.attributes.uv, idx=src.index;
+    const cosX=Math.cos(rotX), sinX=Math.sin(rotX);
+    const fPos=[], fNrm=[], fUv=[], bPos=[], bNrm=[], bUv=[];
+    const pushV=(ap,an,au,vi,u,v)=>{
+      ap.push(pos.getX(vi),pos.getY(vi),pos.getZ(vi));
+      an.push(nrm.getX(vi),nrm.getY(vi),nrm.getZ(vi));
+      au.push(u,v);
+    };
+    const projectUV=vi=>{
+      const lx=pos.getX(vi), ly=pos.getY(vi), lz=pos.getZ(vi);
+      if(frontAxis==="+z"){
+        return [(lx-projBox.uMin)/(projBox.uMax-projBox.uMin),(ly-projBox.vMin)/(projBox.vMax-projBox.vMin)];
+      }
+      const by=ly*cosX-lz*sinX, bz=ly*sinX+lz*cosX;
+      const tZ=(bz-projBox.uMin)/(projBox.uMax-projBox.uMin);
+      return [frontAxis==="+x"?1-tZ:tZ,(by-projBox.vMin)/(projBox.vMax-projBox.vMin)];
+    };
+    const frontScore=vi=>frontAxis==="+z"?pos.getZ(vi):(frontAxis==="+x"?pos.getX(vi):-pos.getX(vi));
+    for(let i=0;i<idx.count;i+=3){
+      const a=idx.getX(i), b=idx.getX(i+1), c=idx.getX(i+2);
+      if((frontScore(a)+frontScore(b)+frontScore(c))/3>0.015){
+        for(const vi of[a,b,c]){const [u,v]=projectUV(vi);pushV(fPos,fNrm,fUv,vi,u,v);}
+      }else{
+        for(const vi of[a,b,c])pushV(bPos,bNrm,bUv,vi,uv0.getX(vi),uv0.getY(vi));
+      }
+    }
+    src.dispose();
+    const grp=new THREE.Group();
+    grp.position.set(0,yOffset,zOffset);
+    if(rotX)grp.rotation.x=rotX;
+    parent.add(grp);
+    const fGeo=new THREE.BufferGeometry();
+    fGeo.setAttribute("position",new THREE.Float32BufferAttribute(fPos,3));
+    fGeo.setAttribute("normal",new THREE.Float32BufferAttribute(fNrm,3));
+    fGeo.setAttribute("uv",new THREE.Float32BufferAttribute(fUv,2));
+    trackG(fGeo);
+    const bGeo=new THREE.BufferGeometry();
+    bGeo.setAttribute("position",new THREE.Float32BufferAttribute(bPos,3));
+    bGeo.setAttribute("normal",new THREE.Float32BufferAttribute(bNrm,3));
+    bGeo.setAttribute("uv",new THREE.Float32BufferAttribute(bUv,2));
+    trackG(bGeo);
+    const frontMat=applySoftWrap(pMat("#ffffff",{
+      map:designTex,
+      normalMap:knitNormal,
+      normalScale:new THREE.Vector2(.48,.48),
+      roughness:.9,
+      sheen:1,
+      sheenRoughness:.66,
+      sheenColor:new THREE.Color("#f5eee0").lerp(new THREE.Color("#ffffff"),.48)
+    }),.14);
+    mesh(fGeo,frontMat,0,0,0,grp);
+    mesh(bGeo,M.creamKnit,0,0,0,grp);
+    return grp;
+  }
 
   // Expressive eye pair with articulated upper & lower eyelids, scaling pupils & curved brows
   function createEyePair(parent,{sep=.15,y=0,z=.42,r=.09,irisHex="#4a7c59",slit=false,lidMat,browMat,browW=.14,browY=.13}){
@@ -6125,18 +6434,20 @@ function buildIntro(box){
     };
   }
 
-  function createScarf(parent,y,r,mat,tailSide=1){
+  function createScarf(parent,y,r,mat,tailSide=1,tailYaw=0){
     const g=at(0,y,0,parent);
     mesh(trackG(new THREE.TorusGeometry(r,.11,12,28)),mat,0,0,0,g).rotation.x=Math.PI/2;
     const t1=sweptTube([V(tailSide*r*.65,0,r*.68),V(tailSide*r*.92,-.24,r*.78),V(tailSide*r*1.08,-.55,r*.65)],u=>.095*(1-.15*u),12,10,true);
     const t2=sweptTube([V(tailSide*r*.45,-.03,r*.78),V(tailSide*r*.62,-.30,r*.92),V(tailSide*r*.72,-.52,r*.82)],u=>.08*(1-.15*u),12,10,true);
     const tails=at(0,0,0,g);
+    tails.rotation.order="YXZ";
+    tails.rotation.y=tailYaw;
     mesh(t1,mat,0,0,0,tails); mesh(t2,mat,0,0,0,tails);
     return tails;
   }
 
   // ---- 7 High-Craft Stylized 3D Character Builders ----
-  function buildPip(){
+  function buildPip(sweater=null){
     const root=new THREE.Group();
     const hips=at(0,0,0,root);
     // Legs & curled festive boots
@@ -6152,17 +6463,35 @@ function buildIntro(box){
     const torso=at(0,.52,0,hips);
     const bodyG=smoothLathe([[.001,0],[.46,.04],[.50,.18],[.42,.52],[.35,.82],[.26,.94],[.001,.98]],28,22);
     mesh(bodyG,M.pipKnit,0,0,0,torso);
-    mesh(trackG(new THREE.TorusGeometry(.44,.048,10,28)),M.leather,0,.32,0,torso).rotation.x=Math.PI/2;
-    mesh(boxG(.16,.13,.06,.02),M.gold,0,.32,.45,torso);
+    const belt=mesh(trackG(new THREE.TorusGeometry(.44,.048,10,28)),M.leather,0,.32,0,torso);
+    belt.rotation.x=Math.PI/2;
+    const buckle=mesh(boxG(.16,.13,.06,.02),M.gold,0,.32,.45,torso);
     mesh(trackG(new THREE.TorusGeometry(.28,.075,12,24)),M.cranKnit,0,.92,0,torso).rotation.x=Math.PI/2;
+    if(sweater){
+      belt.visible=false;
+      buckle.visible=false;
+      buildSweaterShell({
+        points:[[.517,.05],[.536,.166],[.516,.281],[.486,.397],[.456,.513],[.431,.629],[.406,.744],[.369,.86]],
+        parent:torso,
+        projBox:{uMin:-.33,uMax:.33,vMin:.11,vMax:.77},
+        designTex:sweater.designTex
+      });
+    }
 
     // Articulated arms + optional knitting needle & empty book
     const arms={};
     for(const s of[-1,1]){
       const sh=at(s*.39,.82,0,torso);
       mesh(roundedLimb(.11,.095,.36),M.pipGreen,0,-.34,0,sh);
+      if(sweater){
+        mesh(sphereG,M.creamKnit,0,-.02,0,sh).scale.setScalar(.122);
+        mesh(roundedLimb(.128,.112,.36),M.creamKnit,0,-.34,0,sh);
+      }
       const el=at(0,-.34,0,sh);
       mesh(roundedLimb(.095,.078,.32),M.pipGreen,0,-.30,0,el);
+      if(sweater){
+        mesh(roundedLimb(.112,.096,.26),M.creamKnit,0,-.24,0,el);
+      }
       mesh(trackG(new THREE.TorusGeometry(.088,.038,8,18)),M.cranKnit,0,-.27,0,el).rotation.x=Math.PI/2;
       const hand=at(0,-.32,0,el);
       mesh(sphereG,M.pipSkin,0,0,0,hand).scale.set(.09,.10,.085);
@@ -6230,6 +6559,11 @@ function buildIntro(box){
           const w=Math.sin(t*6.8);
           lShZ=2.15+w*.32; lShX=-.25; lElX=-.45+w*.22;
           rShZ=-.42; rShX=-.58; rElX=-.72;
+        }else if(action==="cheer"){
+          const w=Math.sin(t*7.2+phase);
+          lShZ=2.25+w*.28; lShX=-.22; lElX=-.35+w*.18;
+          rShZ=-2.25-w*.28; rShX=-.22; rElX=-.35-w*.18;
+          torso.position.y=.52+Math.abs(Math.sin(t*4.8+phase))*.045;
         }else if(action==="pickup"){
           const dip=Math.sin(actionP*Math.PI);
           torso.rotation.x=dip*.38;
@@ -6244,12 +6578,23 @@ function buildIntro(box){
     };
   }
 
-  function buildMittens(){
+  function buildMittens(sweater=null){
     const root=new THREE.Group();
     const body=at(0,.34,0,root);
     // Plump tabby cat torso
     const bG=smoothLathe([[.001,0],[.24,.06],[.29,.24],[.26,.46],[.18,.58],[.001,.62]],24,18);
     mesh(bG,M.catFur,0,0,-.06,body).rotation.x=Math.PI/2.3;
+    if(sweater){
+      buildSweaterShell({
+        points:[[.278,.07],[.308,.133],[.316,.196],[.318,.259],[.315,.321],[.306,.384],[.292,.447],[.269,.51]],
+        parent:body,
+        zOffset:-.06,
+        rotX:Math.PI/2.3,
+        frontAxis:sweater.side<0?"-x":"+x",
+        projBox:{uMin:.07,uMax:.47,vMin:-.15,vMax:.25},
+        designTex:sweater.designTex
+      });
+    }
     // Fluffy cream chest bib
     mesh(sphereG,M.catCream,0,.14,.22,body).scale.set(.18,.20,.14);
     // Cozy cranberry collar + brass bell
@@ -6292,7 +6637,7 @@ function buildIntro(box){
         head.rotation.set(lookY,lookX,mood==="pounce"?0:Math.sin(t*1.7+phase)*.05);
         ears.forEach((e,idx)=>e.rotation.x=mood==="pounce"?.34:(mood==="happy"?-.08:Math.sin(t*3+idx)*.04));
         eyes.update({t,phase,mood});
-        tail1.rotation.y=Math.sin(t*(mood==="pounce"?7.5:2.5)+phase)*(mood==="pounce"?.45:.22);
+        tail1.rotation.y=Math.sin(t*(mood==="pounce"||action==="cheer"?7.5:2.5)+phase)*(mood==="pounce"?.45:(action==="cheer"?.38:.22));
         tail1.rotation.x=mood==="pounce"?.35:0;
         if(action==="crouch"){
           body.position.y=.22; body.rotation.x=.28;
@@ -6302,6 +6647,9 @@ function buildIntro(box){
           const stretch=Math.sin(actionP*Math.PI);
           body.position.y=.34; body.rotation.x=-.35*stretch;
           legs.forEach(l=>l.lg.rotation.x=l.isFront?-1.05*stretch:.95*stretch);
+        }else if(action==="cheer"){
+          body.position.set(0,.34+Math.abs(Math.sin(t*5.4+phase))*.08,0); body.rotation.x=-.08*Math.sin(t*5.4+phase);
+          legs.forEach(l=>l.lg.rotation.x=l.isFront?-.35-.25*Math.sin(t*7.5+phase):.2*Math.sin(t*7.5+phase));
         }else{
           body.position.set(0,.34+b*.008,0); body.rotation.x=0;
           legs.forEach(l=>l.lg.rotation.x=0);
@@ -6310,12 +6658,13 @@ function buildIntro(box){
     };
   }
 
-  function buildPenguin(){
+  function buildPenguin(sweater=null){
     const root=new THREE.Group();
     const body=at(0,.12,0,root);
     const bG=smoothLathe([[.001,0],[.34,.06],[.46,.32],[.43,.66],[.33,.98],[.29,1.22],[.18,1.34],[.001,1.38]],28,24);
     mesh(bG,M.penguinCoat,0,0,0,body);
-    mesh(sphereG,M.penguinBelly,0,.46,.22,body).scale.set(.33,.42,.26);
+    const bellyPatch=mesh(sphereG,M.penguinBelly,0,.46,.22,body);
+    bellyPatch.scale.set(.33,.42,.26);
     mesh(sphereG,M.penguinBelly,0,1.02,.15,body).scale.set(.23,.22,.20);
     // Cute head feather tuft + beak + rosy cheeks
     mesh(sweptTube([V(0,1.35,0),V(-.04,1.48,-.04)],u=>.045*(1-.7*u),8,8,true),M.penguinCoat,0,0,0,body);
@@ -6325,36 +6674,63 @@ function buildIntro(box){
       mesh(sphereG,M.beak,s*.18,.04,.16,root).scale.set(.12,.05,.20);
     }
     const eyes=createEyePair(body,{sep:.12,y:1.08,z:.28,r:.07,irisHex:"#2e5d99",lidMat:M.penguinCoat,browMat:M.penguinCoat,browW:.11,browY:.10});
-    const scarf=createScarf(body,.84,.30,M.scarfRed,1);
+    const scarf=createScarf(body,.84,.30,M.scarfRed,1,sweater?1.38:0);
+    if(sweater){
+      bellyPatch.visible=false;
+      buildSweaterShell({
+        points:[[.416,.1],[.464,.191],[.488,.283],[.499,.374],[.495,.466],[.483,.557],[.466,.649],[.444,.74]],
+        parent:body,
+        projBox:{uMin:-.27,uMax:.27,vMin:.16,vMax:.70},
+        designTex:sweater.designTex
+      });
+    }
     const flippers=[];
     for(const s of[-1,1]){
       const f=at(s*.40,.72,0,body);
       mesh(roundedLimb(.09,.04,.46),M.penguinCoat,0,-.42,0,f).scale.set(.55,1,.95);
+      if(sweater){
+        mesh(roundedLimb(.108,.086,.24),M.creamKnit,0,-.20,0,f).scale.set(.58,1,.98);
+      }
       flippers.push({s,f});
     }
     return {
       root,
-      setPose({t,phase=0,mood="happy",lookX=0}){
-        const b=Math.sin(t*3.2+phase);
-        body.position.y=.12+Math.abs(b)*.04;
-        body.rotation.set(0,lookX,Math.sin(t*3.2+phase)*.06);
+      setPose({t,phase=0,mood="happy",action="idle",lookX=0}){
+        const cheer=action==="cheer";
+        const b=Math.sin(t*(cheer?5.2:3.2)+phase);
+        body.position.y=.12+Math.abs(b)*(cheer?.075:.04);
+        body.rotation.set(0,lookX,Math.sin(t*3.2+phase)*(cheer?.09:.06));
         body.scale.set(1+b*.015,1-b*.01,1+b*.015);
         scarf.rotation.z=Math.sin(t*3.6)*.08;
         eyes.update({t,phase,mood});
-        flippers.forEach(({s,f})=>f.rotation.z=s*(.35+Math.abs(Math.sin(t*6.5+phase))*.45));
+        flippers.forEach(({s,f})=>f.rotation.z=s*((cheer?.95:.35)+Math.abs(Math.sin(t*(cheer?8.5:6.5)+phase))*(cheer?.65:.45)));
       }
     };
   }
 
-  function buildFrosty(){
+  function buildFrosty(sweater=null){
     const root=new THREE.Group();
     const body=at(0,0,0,root);
     // 3 plump sculpted snowballs
     mesh(smoothLathe([[.001,0],[.38,.06],[.48,.28],[.42,.52],[.001,.62]],26,18),M.snowSkin,0,0,0,body);
     const chest=at(0,.54,0,body);
     mesh(smoothLathe([[.001,0],[.32,.05],[.38,.24],[.33,.44],[.001,.52]],26,16),M.snowSkin,0,0,0,chest);
-    for(const by of[.15,.30])mesh(sphereG,M.coal,0,by,.36,chest).scale.setScalar(.042);
-    const scarf=createScarf(chest,.46,.24,M.frostKnit,-1);
+    const btns=[];
+    for(const by of[.15,.30]){
+      const btn=mesh(sphereG,M.coal,0,by,.36,chest);
+      btn.scale.setScalar(.042);
+      btns.push(btn);
+    }
+    const scarf=createScarf(chest,sweater?.50:.46,.24,M.frostKnit,-1,sweater?-1.38:0);
+    if(sweater){
+      btns.forEach(b=>b.visible=false);
+      buildSweaterShell({
+        points:[[.482,-.05],[.455,.02],[.402,.10],[.418,.24],[.402,.36],[.364,.44],[.330,.48]],
+        parent:chest,
+        projBox:{uMin:-.21,uMax:.21,vMin:-.01,vMax:.39},
+        designTex:sweater.designTex
+      });
+    }
 
     const head=at(0,.48,0,chest);
     mesh(sphereG,M.snowSkin,0,.24,0,head).scale.set(.29,.27,.28);
@@ -6374,24 +6750,28 @@ function buildIntro(box){
     for(const s of[-1,1]){
       const tw=at(s*.32,.34,0,chest);
       mesh(sweptTube([V(0,0,0),V(s*.22,.10,.05),V(s*.38,.22,.08)],u=>.035*(1-.3*u),8,8,true),M.twig,0,0,0,tw);
+      if(sweater){
+        mesh(sweptTube([V(0,0,0),V(s*.18,.08,.04)],u=>.066*(1-.16*u),8,10,true),M.creamKnit,0,0,0,tw);
+      }
       mesh(sphereG,M.cranKnit,s*.39,.23,.08,tw).scale.set(.07,.075,.065);
       twigs.push({s,tw});
     }
     return {
       root,
-      setPose({t,phase=0,mood="happy",lookX=0}){
-        const b=Math.sin(t*2.5+phase);
-        chest.position.y=.54+b*.014;
-        head.rotation.set(0,lookX,Math.sin(t*2.5+phase)*.07);
-        hat.rotation.z=.14+Math.sin(t*4+phase)*.06;
+      setPose({t,phase=0,mood="happy",action="idle",lookX=0}){
+        const cheer=action==="cheer";
+        const b=Math.sin(t*(cheer?4.8:2.5)+phase);
+        chest.position.y=.54+b*(cheer?.024:.014);
+        head.rotation.set(0,lookX,Math.sin(t*2.5+phase)*(cheer?.10:.07));
+        hat.rotation.z=.14+Math.sin(t*4+phase)*(cheer?.09:.06);
         scarf.rotation.z=Math.sin(t*3.1+phase)*.07;
         eyes.update({t,phase,mood});
-        twigs.forEach(({s,tw})=>tw.rotation.z=s*Math.sin(t*5.5+phase)*.18);
+        twigs.forEach(({s,tw})=>tw.rotation.z=s*((cheer?.42:0)+Math.sin(t*(cheer?7.5:5.5)+phase)*(cheer?.30:.18)));
       }
     };
   }
 
-  function buildNanook(){
+  function buildNanook(sweater=null){
     const root=new THREE.Group();
     const body=at(0,0,0,root);
     mesh(smoothLathe([[.001,0],[.46,.1],[.58,.46],[.52,.92],[.38,1.22],[.001,1.32]],28,22),M.polarFur,0,.1,0,body);
@@ -6399,7 +6779,16 @@ function buildIntro(box){
       mesh(roundedLimb(.16,.15,.40),M.polarFur,s*.24,0,.04,body);
       mesh(sphereG,M.polarFur,s*.24,.09,.12,body).scale.set(.18,.11,.24);
     }
-    const scarf=createScarf(body,1.22,.36,M.pipGreen,1);
+    const scarf=createScarf(body,1.22,.36,M.pipGreen,1,sweater?1.38:0);
+    if(sweater){
+      buildSweaterShell({
+        points:[[.537,.14],[.593,.269],[.613,.397],[.62,.526],[.61,.654],[.589,.783],[.56,.911],[.526,1.04]],
+        parent:body,
+        yOffset:.1,
+        projBox:{uMin:-.37,uMax:.37,vMin:.22,vMax:.96},
+        designTex:sweater.designTex
+      });
+    }
     const head=at(0,1.32,.06,body);
     mesh(sphereG,M.polarFur,0,.26,0,head).scale.set(.39,.35,.36);
     mesh(sphereG,M.polarFur,0,.20,.30,head).scale.set(.19,.15,.22);
@@ -6415,28 +6804,44 @@ function buildIntro(box){
     for(const s of[-1,1]){
       const a=at(s*.45,1.02,.04,body);
       mesh(roundedLimb(.15,.13,.56),M.polarFur,0,-.50,0,a);
+      if(sweater){
+        mesh(sphereG,M.creamKnit,0,-.02,0,a).scale.setScalar(.168);
+        mesh(roundedLimb(.174,.154,.44),M.creamKnit,0,-.38,0,a);
+      }
       mesh(sphereG,M.polarFur,0,-.54,.04,a).scale.set(.15,.11,.14);
       arms.push({s,a});
     }
     return {
       root,
-      setPose({t,phase=0,mood="happy",lookX=0}){
-        const b=Math.sin(t*2.0+phase);
+      setPose({t,phase=0,mood="happy",action="idle",lookX=0}){
+        const cheer=action==="cheer";
+        const b=Math.sin(t*(cheer?4.2:2.0)+phase);
         body.scale.set(1+b*.015,1-b*.01,1+b*.015);
         head.rotation.set(Math.sin(t*1.8+phase)*.05,lookX,Math.sin(t*1.5+phase)*.07);
         scarf.rotation.z=Math.sin(t*2.8)*.06;
         eyes.update({t,phase,mood});
         mouth.set(mood,t);
-        arms.forEach(({s,a},i)=>a.rotation.z=s*(i===1?1.1+Math.sin(t*4.5)*.28:.25));
+        arms.forEach(({s,a},i)=>a.rotation.z=s*(cheer?(1.85+Math.sin(t*6.2+phase+i*.6)*.34):(i===1?1.1+Math.sin(t*4.5)*.28:.25)));
       }
     };
   }
 
-  function buildComet(){
+  function buildComet(sweater=null){
     const root=new THREE.Group();
     const body=at(0,0,0,root);
     mesh(smoothLathe([[.001,0],[.32,.08],[.40,.38],[.34,.78],[.24,1.02],[.001,1.12]],26,20),M.deerFur,0,.22,0,body);
-    mesh(sphereG,M.deerTan,0,.64,.25,body).scale.set(.24,.32,.18);
+    const chestPatch=mesh(sphereG,M.deerTan,0,.64,.25,body);
+    chestPatch.scale.set(.24,.32,.18);
+    if(sweater){
+      chestPatch.visible=false;
+      buildSweaterShell({
+        points:[[.364,.09],[.415,.2],[.431,.31],[.434,.42],[.423,.53],[.405,.64],[.381,.75],[.354,.86]],
+        parent:body,
+        yOffset:.22,
+        projBox:{uMin:-.26,uMax:.26,vMin:.16,vMax:.68},
+        designTex:sweater.designTex
+      });
+    }
     for(const s of[-1,1]){
       mesh(roundedLimb(.095,.075,.48),M.deerFur,s*.19,0,.04,body);
       mesh(sphereG,M.bootDark,s*.19,.05,.07,body).scale.set(.095,.065,.13);
@@ -6464,19 +6869,20 @@ function buildIntro(box){
     const mouth=createMouthRig(head,.08,.36,.75);
     return {
       root,
-      setPose({t,phase=0,mood="happy",lookX=0}){
-        const b=Math.sin(t*3.0+phase);
-        body.position.y=Math.abs(b)*.04;
-        head.rotation.set(Math.sin(t*5+phase)*.07,lookX,Math.sin(t*3.0+phase)*.06);
-        bells.rotation.z=Math.sin(t*11+phase)*.15;
-        ears.forEach(({s,ear})=>ear.rotation.z=s*Math.sin(t*6+phase)*.12);
+      setPose({t,phase=0,mood="happy",action="idle",lookX=0}){
+        const cheer=action==="cheer";
+        const b=Math.sin(t*(cheer?5.2:3.0)+phase);
+        body.position.y=Math.abs(b)*(cheer?.095:.04);
+        head.rotation.set(Math.sin(t*(cheer?6.5:5)+phase)*.07,lookX,Math.sin(t*3.0+phase)*(cheer?.09:.06));
+        bells.rotation.z=Math.sin(t*11+phase)*(cheer?.24:.15);
+        ears.forEach(({s,ear})=>ear.rotation.z=s*Math.sin(t*6+phase)*(cheer?.18:.12));
         eyes.update({t,phase,mood});
         mouth.set(mood,t);
       }
     };
   }
 
-  function buildSanta(){
+  function buildSanta(sweater=null){
     const root=new THREE.Group();
     const hips=at(0,0,0,root);
     for(const s of[-1,1]){
@@ -6488,13 +6894,28 @@ function buildIntro(box){
     mesh(smoothLathe([[.001,0],[.60,.08],[.68,.38],[.62,.76],[.46,1.06],[.34,1.20],[.001,1.24]],30,22),M.santaCoat,0,0,0,torso);
     mesh(trackG(new THREE.TorusGeometry(.56,.09,12,28)),M.santaFur,0,.06,0,torso).rotation.x=Math.PI/2;
     mesh(trackG(new THREE.TorusGeometry(.36,.09,12,26)),M.santaFur,0,1.16,0,torso).rotation.x=Math.PI/2;
-    mesh(trackG(new THREE.TorusGeometry(.63,.065,10,30)),M.leather,0,.46,0,torso).rotation.x=Math.PI/2;
-    mesh(boxG(.24,.19,.08,.03),M.gold,0,.46,.63,torso);
+    const belt=mesh(trackG(new THREE.TorusGeometry(.63,.065,10,30)),M.leather,0,.46,0,torso);
+    belt.rotation.x=Math.PI/2;
+    const buckle=mesh(boxG(.24,.19,.08,.03),M.gold,0,.46,.63,torso);
+    if(sweater){
+      belt.visible=false;
+      buckle.visible=false;
+      buildSweaterShell({
+        points:[[.669,.1],[.723,.246],[.72,.391],[.71,.537],[.682,.683],[.633,.829],[.554,.974],[.466,1.12]],
+        parent:torso,
+        projBox:{uMin:-.37,uMax:.37,vMin:.22,vMax:.96},
+        designTex:sweater.designTex
+      });
+    }
 
     const arms=[];
     for(const s of[-1,1]){
       const a=at(s*.56,.96,0,torso);
       mesh(roundedLimb(.15,.13,.56),M.santaCoat,0,-.50,0,a);
+      if(sweater){
+        mesh(sphereG,M.creamKnit,0,-.02,0,a).scale.setScalar(.168);
+        mesh(roundedLimb(.172,.152,.44),M.creamKnit,0,-.40,0,a);
+      }
       mesh(trackG(new THREE.TorusGeometry(.13,.055,10,20)),M.santaFur,0,-.46,0,a).rotation.x=Math.PI/2;
       mesh(sphereG,M.cranKnit,0,-.56,.02,a).scale.set(.12,.13,.11);
       arms.push({s,a});
@@ -6507,7 +6928,8 @@ function buildIntro(box){
     mesh(sphereG,M.blush,.22,.28,.32,head,false,false).scale.set(.095,.065,.04);
     mesh(sphereG,M.santaSkin,0,.30,.38,head).scale.set(.085,.07,.075);
 
-    const beard=at(0,.14,.18,head);
+    const beard=at(0,sweater?.19:.14,.18,head);
+    if(sweater)beard.scale.set(.95,.62,.85);
     mesh(smoothLathe([[.001,-.38],[.22,-.22],[.36,-.02],[.38,.12],[.001,.20]],22,16),M.santaFur,0,0,0,beard).scale.set(1,1,.75);
     for(const s of[-1,1]){
       const must=sweptTube([V(0,.11,.19),V(s*.14,.13,.22),V(s*.26,.08,.16)],u=>.068*(1-.55*u),10,10,true);
@@ -6524,16 +6946,18 @@ function buildIntro(box){
     return {
       root,
       setPose({t,phase=0,mood="happy",action="idle",lookX=0}){
-        const isLaugh=action==="laugh"||mood==="laugh";
+        const cheer=action==="cheer";
+        const isLaugh=action==="laugh"||mood==="laugh"||cheer;
         const b=Math.sin(t*(isLaugh?11.5:2.2)+phase);
         torso.position.y=.42+(isLaugh?Math.abs(b)*.06:b*.015);
         torso.scale.set(1+b*(isLaugh?.045:.018),1-b*(isLaugh?.025:.01),1+b*(isLaugh?.045:.018));
-        head.rotation.set(isLaugh?-.18+Math.sin(t*11)*.08:0,lookX,isLaugh?Math.sin(t*5.5)*.08:0);
+        head.rotation.set(isLaugh?-.14+Math.sin(t*11)*.06:0,lookX,isLaugh?Math.sin(t*5.5)*.08:0);
         hat.rotation.z=isLaugh?Math.sin(t*11)*.08:0;
         eyes.update({t,phase,mood:isLaugh?"laugh":mood});
         mouth.set(isLaugh?"laugh":mood,t);
         arms.forEach(({s,a})=>{
-          if(isLaugh){a.rotation.set(-.55,0,s*(.42+Math.sin(t*11)*.10));}
+          if(cheer){a.rotation.set(-.28,0,s*(2.0+Math.sin(t*6.8+phase)*.28));}
+          else if(isLaugh){a.rotation.set(-.55,0,s*(.42+Math.sin(t*11)*.10));}
           else{a.rotation.set(-.15,0,s*(.32+Math.sin(t*2.4)*.06));}
         });
       }
@@ -6541,6 +6965,59 @@ function buildIntro(box){
   }
 
   const BUILDERS={pip:buildPip,mittens:buildMittens,penguin:buildPenguin,frosty:buildFrosty,nanook:buildNanook,comet:buildComet,santa:buildSanta};
+  return {
+    BUILDERS,
+    buildProcedural(id,sweater=null){return BUILDERS[id](sweater);},
+    trackG, trackM, trackT, at, mesh,
+    smoothLathe, sweptTube, roundedLimb, sphereG, boxG,
+    mkTex, normFromCanvas, knitNormal, furNormal, applySoftWrap,
+    sMat, pMat, knitMat, furMat, skinMat, M,
+    dispose(){
+      ownGeos.forEach(g=>g.dispose());
+      ownMats.forEach(m=>m.dispose());
+      ownTexs.forEach(t=>t.dispose());
+    }
+  };
+}
+
+// ---- Story intro in 3D. Timing, captions, sound and buttons stay with the intro script. ----
+let IG;
+function buildIntro(box){
+  const isMob=innerWidth<768||matchMedia("(pointer:coarse)").matches;
+  const dpr=lowQuality?1:(isMob?Math.min(devicePixelRatio||1,1.5):Math.min(devicePixelRatio||1,2));
+  const r=new THREE.WebGLRenderer({antialias:!lowQuality,powerPreference:"high-performance"});
+  r.setPixelRatio(dpr);
+  r.shadowMap.enabled=true;
+  r.shadowMap.type=THREE.PCFSoftShadowMap;
+  r.toneMapping=THREE.ACESFilmicToneMapping;
+  r.toneMappingExposure=1.06;
+  const cv=r.domElement;
+  cv.style.cssText="position:absolute;inset:0;width:100%;height:100%";
+  box.prepend(cv);
+  const introSvg=box.querySelector("svg");
+  if(introSvg)introSvg.style.visibility="hidden";
+
+  const sc=new THREE.Scene();
+  const c=new THREE.PerspectiveCamera(34,1,.1,120);
+  const iPmrem=new THREE.PMREMGenerator(r), iEnvRT=iPmrem.fromScene(new RoomEnvironment(),.05);
+  sc.environment=iEnvRT.texture; sc.environmentIntensity=.26; iPmrem.dispose();
+
+  const key=new THREE.DirectionalLight("#ffe8c8",2.1);
+  key.position.set(-4.5,7.5,7.5);
+  key.castShadow=true;
+  const shSz=lowQuality?512:(isMob?1024:1536);
+  key.shadow.mapSize.set(shSz,shSz);
+  key.shadow.bias=-.0003; key.shadow.normalBias=.025;
+  Object.assign(key.shadow.camera,{left:-8.5,right:8.5,top:7.5,bottom:-6.5,near:1,far:30});
+  const amb=new THREE.HemisphereLight("#c6dcff","#442818",1.05);
+  const glow=new THREE.PointLight("#ffb156",22,16,1.5);
+  const moonRim=new THREE.DirectionalLight("#8fb8ff",0);
+  moonRim.position.set(6,5,-4);
+  sc.add(key,amb,glow,moonRim);
+
+  // Story-local character & asset factory (disposed cleanly when intro closes)
+  const cf=createCharacterFactory();
+  const {trackG,trackM,at,mesh,smoothLathe,sweptTube,sphereG,boxG,mkTex,sMat,M,BUILDERS}=cf;
   function createCharacter(id){
     const cached=storyGLBCache[id];
     if(cached?.scene){
@@ -6807,9 +7284,7 @@ function buildIntro(box){
   return {
     cv,
     dispose(){
-      ownGeos.forEach(g=>g.dispose());
-      ownMats.forEach(m=>m.dispose());
-      ownTexs.forEach(t=>t.dispose());
+      cf.dispose();
       iEnvRT.dispose();
       r.dispose();
       r.forceContextLoss();
@@ -7011,6 +7486,285 @@ function introFrame(now){
   const el=$("intro"); if(!el){IG?.dispose();IG=null;return false}
   IG||=buildIntro(el.querySelector(".st")); IG.draw(+el.dataset.t||0,now,el.dataset.cover==="1"); return true;
 }
+
+// ---- Sweater Party Finale (reuses main WebGL renderer with separate scene, camera & factory) ----
+let PG=null;
+function buildSweaterPartyScene(overlayEl,payload,hooks={}){
+  const pf=createCharacterFactory();
+  const {trackG,trackM,trackT,at,mesh,smoothLathe,sphereG,boxG,sMat,pMat,M}=pf;
+  const sc=new THREE.Scene();
+  sc.background=new THREE.Color("#101e42");
+  sc.fog=new THREE.Fog("#101e42",24,52);
+  const c=new THREE.PerspectiveCamera(32,Math.max(1,innerWidth)/Math.max(1,innerHeight),.2,90);
+  const pPmrem=new THREE.PMREMGenerator(gl), pEnvRT=pPmrem.fromScene(new RoomEnvironment(),.05);
+  sc.environment=pEnvRT.texture; sc.environmentIntensity=.28; pPmrem.dispose();
+
+  // Bright, even front lighting so every sweater drawing reads clearly
+  const key=new THREE.DirectionalLight("#fff5e4",1.95);
+  key.position.set(2.5,7.0,12.0);
+  key.castShadow=true;
+  const shSz=lowQuality?512:1024;
+  key.shadow.mapSize.set(shSz,shSz);
+  key.shadow.bias=-.0003; key.shadow.normalBias=.025;
+  Object.assign(key.shadow.camera,{left:-8.5,right:8.5,top:7.5,bottom:-4.5,near:1,far:32});
+  const fillL=new THREE.DirectionalLight("#ffe4c4",.65);
+  fillL.position.set(-6,3.5,9);
+  const hemi=new THREE.HemisphereLight("#cfe2ff","#5c4d44",1.15);
+  const rim=new THREE.DirectionalLight("#9bc2ff",.65);
+  rim.position.set(-4,5,-6);
+  sc.add(key,fillL,hemi,rim);
+
+  // Snowy winter night backdrop
+  mesh(smoothLathe([[.001,-1.5],[18,-.08],[20,-.8],[.001,-1.6]],32,10),M.snow,0,0,0,sc,false,true);
+  // Portrait elevated snow bank for the back row (hidden in landscape)
+  const terrace=at(0,0,-1.85,sc);
+  mesh(smoothLathe([[.001,0],[3.85,.04],[3.70,.95],[3.45,1.62],[3.25,1.72],[.001,1.74]],28,12),M.snow,0,0,0,terrace,false,true);
+  terrace.scale.set(1.06,1,.46);
+  terrace.visible=false;
+
+  // Moon & halo + distant stars
+  mesh(sphereG,trackM(new THREE.MeshBasicMaterial({color:"#fff5cf"})),5.4,6.4,-16,sc,false,false).scale.setScalar(.95);
+  mesh(sphereG,trackM(new THREE.MeshBasicMaterial({color:"#b7d3ff",transparent:true,opacity:.14})),5.4,6.4,-16.2,sc,false,false).scale.setScalar(2.6);
+  const starP=new Float32Array(90*3);
+  for(let i=0;i<90;i++){
+    starP[i*3]=rnd(-16,16); starP[i*3+1]=rnd(2.8,11.5); starP[i*3+2]=rnd(-19,-13);
+  }
+  const starG=trackG(new THREE.BufferGeometry()); starG.setAttribute("position",new THREE.BufferAttribute(starP,3));
+  sc.add(new THREE.Points(starG,trackM(new THREE.PointsMaterial({color:"#fff6d6",size:.11,transparent:true,opacity:.85}))));
+
+  // Snow-dusted pine trees behind the party
+  const addPine=(px,py,pz,scT)=>{
+    const tG=at(px,py,pz,sc); tG.scale.setScalar(scT);
+    mesh(trackG(new THREE.CylinderGeometry(.18,.25,.8,10)),M.darkWood,0,.4,0,tG);
+    for(let i=0;i<3;i++){
+      mesh(trackG(new THREE.ConeGeometry(1.15-i*.24,1.35,20)),M.pine,0,1.25+i*.85,0,tG);
+      mesh(trackG(new THREE.TorusGeometry(.95-i*.21,.10,8,20)),M.snow,0,.78+i*.82,0,tG).rotation.x=Math.PI/2;
+    }
+  };
+  for(const [tx,tz,ts] of[[-6.6,-4.2,1.45],[-4.4,-5.4,1.15],[-1.8,-6.0,1.05],[1.8,-5.8,1.12],[4.5,-5.2,1.25],[6.7,-4.0,1.5]])addPine(tx,-.1,tz,ts);
+
+  // Festive overhead garland lights
+  const garlandCols=["#ffd25a","#ff685e","#78c8ff","#7ce69b"];
+  const garlandBulbs=[];
+  for(let i=-7;i<=7;i++){
+    const gx=i*1.05, gy=4.15+Math.cos(i*.42)*-.55;
+    const bm=trackM(new THREE.MeshBasicMaterial({color:garlandCols[Math.abs(i)%garlandCols.length]}));
+    garlandBulbs.push(mesh(sphereG,bm,gx,gy,-3.4,sc,false,false));
+    garlandBulbs.at(-1).scale.setScalar(.105);
+  }
+
+  // Small festive pedestal so Mittens stands at sweater eye level with her friends
+  const stool=at(0,0,0,sc);
+  mesh(boxG(.98,.46,.76,.06),M.cranKnit,0,.23,0,stool);
+  mesh(boxG(1.02,.10,.14,.02),M.gold,0,.23,0,stool);
+  mesh(boxG(.14,.10,.80,.02),M.gold,0,.23,0,stool);
+  mesh(boxG(1.02,.08,.80,.03),M.gold,0,.43,0,stool);
+
+  // One CanvasTexture per unique sweater canvas (tracked safely via factory Set)
+  const texCache=new Map();
+  const maxAniso=Math.min(8,gl.capabilities.getMaxAnisotropy?.()||4);
+  const getTex=cv=>{
+    if(texCache.has(cv))return texCache.get(cv);
+    const t=new THREE.CanvasTexture(cv);
+    t.colorSpace=THREE.SRGBColorSpace;
+    t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;
+    t.anisotropy=maxAniso;
+    t.needsUpdate=true;
+    trackT(t);
+    texCache.set(cv,t);
+    return t;
+  };
+
+  // Build all 7 characters using the procedural factory (never GLB)
+  const labelWrap=overlayEl.querySelector(".party-labels");
+  const POP_GAP=.60, POP_START=.22, CHEER_AT=POP_START+POP_GAP*6+.70;
+  const friends=payload.roster.map((r,idx)=>{
+    const designTex=getTex(payload.canvases[r.id]);
+    const ch=pf.buildProcedural(r.id,{designTex,side:r.id==="mittens"?1:0});
+    if(r.id==="mittens")ch.root.scale.setScalar(1.18);
+    ch.root.visible=false;
+    sc.add(ch.root);
+    const lbl=document.createElement("div");
+    lbl.className="party-label";
+    lbl.innerHTML=`<span>${r.name}</span><small>${payload.info[r.id]?.sub||""}</small>`;
+    labelWrap.appendChild(lbl);
+    return {
+      id:r.id,name:r.name,idx,ch,lbl,
+      popAt:POP_START+idx*POP_GAP,
+      popped:false,
+      basePos:V(),baseRy:0,labelY:-.24,labelZ:0,
+      hasSweater:true
+    };
+  });
+
+  // Falling 3D snowflakes
+  const nFlakes=lowQuality?120:240;
+  const P=new Float32Array(nFlakes*3);
+  for(let i=0;i<nFlakes;i++){
+    P[i*3]=rnd(-10,10); P[i*3+1]=rnd(-.5,9); P[i*3+2]=rnd(-4,5);
+  }
+  const sg=trackG(new THREE.BufferGeometry()); sg.setAttribute("position",new THREE.BufferAttribute(P,3));
+  sc.add(new THREE.Points(sg,trackM(new THREE.PointsMaterial({color:"#ffffff",size:.11,transparent:true,opacity:.88}))));
+
+  // Layout presets: 1 row on landscape, 2 terraced rows on portrait phones
+  const LAND_LAYOUT={
+    penguin:{x:-4.65,y:0,z:.55,ry:.22,ly:-.26},
+    frosty: {x:-3.15,y:0,z:.22,ry:.15,ly:-.26},
+    nanook: {x:-1.55,y:0,z:-.05,ry:.06,ly:-.26},
+    santa:  {x:.05,  y:0,z:-.12,ry:0,ly:-.26},
+    comet:  {x:1.65, y:0,z:.05,ry:-.06,ly:-.26},
+    pip:    {x:3.15, y:0,z:.30,ry:-.15,ly:-.26},
+    mittens:{x:4.65, y:.46,z:.62,ry:-Math.PI*.44,ly:-.26}
+  };
+  const PORT_LAYOUT={
+    frosty: {x:-2.15,y:1.72,z:-1.85,ry:.14,ly:3.88},
+    nanook: {x:-.75, y:1.72,z:-1.92,ry:.05,ly:4.06},
+    santa:  {x:.80,  y:1.72,z:-1.92,ry:-.02,ly:4.68},
+    comet:  {x:2.22, y:1.72,z:-1.85,ry:-.14,ly:4.18},
+    penguin:{x:-1.58,y:0,z:1.05,ry:.20,ly:-.28},
+    pip:    {x:0,    y:0,z:1.10,ry:0,ly:-.28},
+    mittens:{x:1.58, y:.46,z:1.02,ry:-Math.PI*.44,ly:-.28}
+  };
+
+  let curPort=null, pPos=V(0,2.5,18), pLook=V(0,1.2,0), elapsed=0, cheered=false;
+  let lastW=0, lastH=0;
+  const _proj=V();
+
+  const applyLayout=port=>{
+    curPort=port;
+    terrace.visible=port;
+    const tbl=port?PORT_LAYOUT:LAND_LAYOUT;
+    for(const f of friends){
+      const cfg=tbl[f.id];
+      f.basePos.set(cfg.x,cfg.y,cfg.z);
+      f.baseRy=cfg.ry;
+      f.labelY=cfg.ly;
+      f.ch.root.position.copy(f.basePos);
+      f.ch.root.rotation.y=cfg.ry;
+      if(f.id==="mittens")stool.position.set(cfg.x,0,cfg.z);
+    }
+  };
+
+  const resetTimeline=()=>{
+    elapsed=0; cheered=false;
+    const red=hooks.reduced?.()||still;
+    friends.forEach(f=>{
+      f.popped=red;
+      f.ch.root.visible=red;
+      f.lbl.style.opacity=red?"1":"0";
+    });
+  };
+  resetTimeline();
+  applyLayout((innerWidth/Math.max(1,innerHeight))<.85);
+  gl.compile(sc,c);
+
+  const easeOutBack=x=>{const t=Math.max(0,Math.min(1,x))-1;return 1+t*t*(2.70158*t+1.70158);};
+
+  return {
+    replay:resetTimeline,
+    status:()=>({open:true,portrait:curPort,elapsed:+elapsed.toFixed(2),cheering:cheered||elapsed>=CHEER_AT,friends:friends.map(f=>({id:f.id,visible:f.ch.root.visible,orderId:payload.info[f.id]?.orderId,pct:payload.info[f.id]?.pct}))}),
+    dispose(){
+      labelWrap.innerHTML="";
+      pf.dispose();
+      pEnvRT.dispose();
+    },
+    draw(dt){
+      const w=Math.max(1,innerWidth), h=Math.max(1,innerHeight), aspect=w/h;
+      if(w!==lastW||h!==lastH){
+        lastW=w; lastH=h;
+        gl.setSize(w,h);
+        c.aspect=aspect; c.updateProjectionMatrix();
+      }
+      const port=aspect<.85;
+      const layoutChanged=port!==curPort;
+      if(layoutChanged)applyLayout(port);
+
+      const red=hooks.reduced?.()||still;
+      if(red){
+        elapsed=CHEER_AT+1;
+        cheered=true;
+      }else{
+        elapsed+=Math.min(.05,Math.max(0,dt||.016));
+      }
+
+      const cheering=red||elapsed>=CHEER_AT;
+      if(cheering&&!cheered){cheered=true;hooks.cheer?.();}
+
+      // Camera framing via frameCam() for both landscape and portrait 2-row layouts
+      if(port){
+        frameCam(c,pPos,pLook,V(.04,2.22,-.35),V(0,.20,1),3.25,3.45,dt||.016,3.5,red||layoutChanged||elapsed<.05);
+      }else{
+        frameCam(c,pPos,pLook,V(0,1.32,.15),V(0,.12,1),5.95,2.45,dt||.016,3.5,red||layoutChanged||elapsed<.05);
+      }
+
+      // Falling snow
+      if(!red){
+        for(let i=1;i<nFlakes*3;i+=3){
+          P[i]-=(dt||.016)*1.15;
+          if(P[i]<-.5)P[i]=9;
+        }
+        sg.attributes.position.needsUpdate=true;
+        garlandBulbs.forEach((b,i)=>{b.scale.setScalar(.095+.02*Math.sin(elapsed*3+i*.9));});
+      }
+
+      // Update each character pop-in, pose & projected name label
+      for(const f of friends){
+        const rawP=red?1:(elapsed-f.popAt)/.46;
+        if(rawP<=0){
+          f.ch.root.visible=false;
+          f.lbl.style.opacity="0";
+          continue;
+        }
+        if(!f.popped){f.popped=true;hooks.chime?.(f.idx);}
+        f.ch.root.visible=true;
+        const pop=red?1:Math.min(1,rawP);
+        const sPop=red?1:Math.max(.01,easeOutBack(pop));
+        const baseScale=f.id==="mittens"?1.18:1;
+        f.ch.root.scale.setScalar(baseScale*sPop);
+        const hop=red?0:(1-pop)*-.35;
+        f.ch.root.position.set(f.basePos.x,f.basePos.y+hop,f.basePos.z);
+        f.ch.setPose({
+          t:red?0:elapsed,
+          dt:dt||.016,
+          phase:f.idx*.75,
+          mood:cheering?(f.id==="santa"?"laugh":"happy"):"happy",
+          action:cheering?"cheer":"idle",
+          lookX:0
+        });
+
+        _proj.set(f.basePos.x,f.labelY,f.basePos.z);
+        _proj.project(c);
+        const sx=(_proj.x+1)*.5*w;
+        const sy=(1-_proj.y)*.5*h;
+        f.lbl.style.left=sx.toFixed(1)+"px";
+        f.lbl.style.top=sy.toFixed(1)+"px";
+        f.lbl.style.opacity=red?"1":String(Math.min(1,rawP*2.2));
+      }
+
+      gl.setRenderTarget(null);
+      gl.autoClear=true;
+      gl.toneMapping=THREE.ACESFilmicToneMapping;
+      gl.toneMappingExposure=1.04;
+      gl.render(sc,c);
+    }
+  };
+}
+function partyFrame(dt){
+  if(!PG)return false;
+  PG.draw(dt);
+  return true;
+}
+window._sweaterParty3d={
+  open(overlayEl,payload,hooks){
+    if(!gl)return false;
+    PG?.dispose();
+    PG=buildSweaterPartyScene(overlayEl,payload,hooks);
+    return true;
+  },
+  replay(){PG?.replay();},
+  close(){PG?.dispose();PG=null;},
+  status(){return PG?PG.status():{open:false};}
+};
 const pos=V(0,18,54), look=V(0,-1.5,4.2), v=new THREE.Vector3(), btnOff=new THREE.Vector3(), showNormal=V(), showTarget=V();
 const confGeo=new THREE.BoxGeometry(.22,.12,.03), confPalette=["#c83737","#2f7d4d","#df9e24","#3b7db3","#d8648f","#f6f0e4"];
 const CONF_N=64, confMat=addEmissiveColorShader(mat("#fff",{emissive:"#fff",emissiveIntensity:.35}));
@@ -7028,6 +7782,7 @@ const _winGoalPos=V(0,3.9,6.8), _winGoalEuler=new THREE.Euler(), _winGoalQuat=ne
 gl.setAnimationLoop(now=>{
   const dt=prev?Math.min((now-prev)/1000,.05):0;prev=now;const t=now/1000;shTime.value=t;
   if(introFrame(now))return;
+  if(partyFrame(dt))return;
   syncBalls();syncPanels();
   if(state.won){if(!wonAt){wonAt=t;if(!still)spawnConfetti3d()}}
   else if(wonAt){wonAt=0;clearConfetti3d();syncSweaterToLoom();pipB.position.y=pipBaseY;pipB.rotation.z=0}
@@ -7095,7 +7850,7 @@ gl.setAnimationLoop(now=>{
     fireFloor.intensity=26+flk*4.2;
     fireFloor.position.set(fireFloorBase.x+Math.sin(t*4.2)*.16,fireFloorBase.y,fireFloorBase.z);
   }
-  ui.inert=!!(state.won||document.querySelector(".overlay.visible,#intro"));
+  ui.inert=!!(state.won||document.querySelector(".overlay.visible,#intro,#partyOverlay"));
   for(const b of buttons){
     b.press=still?0:Math.max(0,b.press-dt*5);
     btnOff.set(0,0,(b.pop||0)-b.press*.3).applyQuaternion(b.obj.quaternion).add(b.basePos);
@@ -7120,7 +7875,14 @@ gl.setAnimationLoop(now=>{
   scene.background=prevBg;scene.fog=prevFog;gl.toneMapping=prevTone;cam.layers.set(0);gl.autoClear=prevAuto;
   lastStats={calls:sceneCalls,triangles:sceneTris,geometries:gl.info.memory.geometries,textures:gl.info.memory.textures,instancedMeshes:instCount,bloom:!lowQuality,shadowSize:sun.shadow.mapSize.width,pixelRatio:gl.getPixelRatio()};
 });
-cv.addEventListener("webglcontextlost",()=>{gl.setAnimationLoop(null);window.loom3d=null;cv.remove();ui.remove();document.body.classList.remove("wood3d");dispatchEvent(new Event("resize"))});
+cv.addEventListener("webglcontextlost",()=>{
+  PG?.dispose();PG=null;window._sweaterParty3d=null;
+  gl.setAnimationLoop(null);window.loom3d=null;cv.remove();ui.remove();
+  const msg=document.createElement("div");
+  msg.style.cssText="position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:24px;background:#121c33;color:#f4ead5;font:700 20px/1.5 Nunito,system-ui,sans-serif;text-align:center";
+  msg.textContent="3D WebGL context was lost. Please refresh the page to continue playing.";
+  document.body.append(msg);
+});
 }
 </script>
 </body>
