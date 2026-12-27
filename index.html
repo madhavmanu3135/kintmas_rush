@@ -5622,7 +5622,7 @@ function syncPanels(){
     rr(k,34,572,W-68,200,26);k.fillStyle="#fffaf0";k.fill();
     k.strokeStyle="#c49a6c";k.lineWidth=4;k.stroke();
     k.beginPath();k.moveTo(W/2-18,572);k.lineTo(W/2,548);k.lineTo(W/2+18,572);k.closePath();k.fill();k.stroke();
-    const lines=[""];for(const w of say.split(" ")){if((lines.at(-1)+w).length>21)lines.push("");lines[lines.length-1]+=w+" "}
+    const lines=[""];for(const w of say.split(" ")){if((lines.at(-1)+w).length>24)lines.push("");lines[lines.length-1]+=w+" "}
     const shown=lines.slice(0,3), startY=672-(shown.length-1)*28;
     shown.forEach((l,i)=>text(k,l.trim(),W/2,startY+i*56,44,"#3a2012",W*.86));
     text(k,"Finished Sweaters",W/2,828,46,"#5a3318");

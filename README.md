@@ -4,6 +4,8 @@ A Christmas memory game. Look at a sweater design, remember it, then draw it fro
 
 The whole game is in one file, `index.html`. It uses no image or audio files.
 
+**Play / test online:** https://kintmasrush.vercel.app/
+
 ## The Story
 
 It's Christmas Eve. **Pip** the elf has five sweaters to finish, but **Mittens** the cat has scattered the pattern pages. Pip only gets a quick look at each design, so you need to help remember it.
